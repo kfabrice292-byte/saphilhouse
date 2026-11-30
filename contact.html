@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & Réservations | Saphil House Ouagadougou</title>
+  <meta name="description" content="Contactez la conciergerie Saphil House à Ouagadougou. Réservations d'appartements meublés, visites, devis long séjour et facturation avec IFU." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+  <link rel="canonical" href="https://saphilhouse.com/contact.html" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            urbanist: ['"Urbanist"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            background: '#FAF8F5',
+            paper: '#F5F0EA',
+            blush: '#F8F4EE',
+            ink: '#0D1118',
+            'ink-muted': '#5D6472',
+            line: 'rgba(13, 17, 24, 0.08)',
+            gold: {
+              DEFAULT: '#C59A27',
+              deep: '#9B7415',
+              soft: '#E5C460',
+              light: '#FDF7E5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #FAF8F5; color: #0D1118; }
+    .shadow-luxury { box-shadow: 0 14px 34px -10px rgba(13, 17, 24, 0.08), 0 2px 6px rgba(13, 17, 24, 0.03); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Floating Pill Navbar -->
+  <header class="fixed top-4 sm:top-5 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <div class="max-w-[1040px] mx-auto bg-white/95 backdrop-blur-md rounded-full border border-stone-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)] px-4 sm:px-7 py-2.5 sm:py-3 flex items-center justify-between gap-4 pointer-events-auto">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white p-0.5 border border-stone-200 shadow-xs overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
+          <img src="assets/logo.png" alt="Saphil House" class="w-full h-full object-contain" />
+        </div>
+        <span class="font-urbanist font-extrabold text-[15px] sm:text-[17px] tracking-tight text-ink uppercase group-hover:text-gold-deep transition-colors">
+          SAPHIL <span class="font-light text-stone-500">HOUSE</span>
+        </span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-[14px] font-medium text-stone-600">
+        <a href="index.html#decouvrir" class="hover:text-stone-950 transition-colors">Découvrir</a>
+        <a href="index.html#residences" class="hover:text-stone-950 transition-colors">Nos Résidences</a>
+        <a href="index.html#tarifs" class="hover:text-stone-950 transition-colors">Tarifs</a>
+        <a href="contact.html" class="text-gold-deep font-semibold">Contact</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <a href="https://wa.me/22676997687" target="_blank" class="bg-[#0D1118] hover:bg-stone-800 text-white text-[13px] font-semibold px-5 py-2 rounded-full shadow-sm active:scale-95 transition-all" rel="noopener noreferrer">
+          Réserver
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="pt-32 sm:pt-40 pb-20 px-4 sm:px-6 flex-1">
+    <div class="max-w-[1040px] mx-auto">
+      
+      <!-- Page Header -->
+      <div class="text-center max-w-[620px] mx-auto mb-12">
+        <span class="inline-flex items-center gap-2 rounded-full bg-gold-light/70 border border-gold/25 px-4 py-1 text-[12px] font-semibold tracking-wider uppercase text-gold-deep mb-3 shadow-xs">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5 text-gold-deep"></i>
+          <span>Conciergerie & Accueil H24</span>
+        </span>
+        <h1 class="font-urbanist text-3xl sm:text-5xl font-extrabold text-ink tracking-tight">
+          Contactez notre équipe.
+        </h1>
+        <p class="mt-3 text-[15px] sm:text-[16px] text-ink-muted leading-relaxed">
+          Pour une réservation immédiate, une visite des lieux ou l'établissement d'une convention société avec facture normalisée, nous vous répondons sous 15 minutes.
+        </p>
+      </div>
+
+      <!-- Contact Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Contact Details & Sectors (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- Direct Channels Card -->
+          <div class="bg-white rounded-[28px] p-6 border border-line shadow-luxury space-y-5">
+            <h3 class="font-urbanist font-bold text-lg text-ink">Canaux Directs</h3>
+            
+            <a href="https://wa.me/22676997687?text=Bonjour%20Saphil%20House,%20je%20souhaite%20des%20renseignements%20pour%20un%20logement." target="_blank" class="flex items-center gap-3.5 p-3 rounded-2xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/25 transition-all group" rel="noopener noreferrer">
+              <div class="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs text-ink-muted font-medium">WhatsApp Officiel (H24)</p>
+                <p class="text-sm font-bold text-[#128C7E] group-hover:underline">+226 76 99 76 87</p>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#128C7E]"></i>
+            </a>
+
+            <a href="tel:+22676997687" class="flex items-center gap-3.5 p-3 rounded-2xl bg-paper hover:bg-stone-100 border border-line transition-all group">
+              <div class="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="phone" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs text-ink-muted font-medium">Ligne Téléphonique 1</p>
+                <p class="text-sm font-bold text-ink group-hover:underline">+226 76 99 76 87</p>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-ink-muted"></i>
+            </a>
+
+            <a href="tel:+22605666776" class="flex items-center gap-3.5 p-3 rounded-2xl bg-paper hover:bg-stone-100 border border-line transition-all group">
+              <div class="w-10 h-10 rounded-xl bg-white border border-line text-ink flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="phone" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs text-ink-muted font-medium">Ligne Téléphonique 2</p>
+                <p class="text-sm font-bold text-ink group-hover:underline">+226 05 66 67 76</p>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-ink-muted"></i>
+            </a>
+
+            <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-paper border border-line">
+              <div class="w-10 h-10 rounded-xl bg-gold-light text-gold-deep border border-gold/30 flex items-center justify-center shrink-0">
+                <i data-lucide="mail" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs text-ink-muted font-medium">Courriel Professionnel</p>
+                <p class="text-xs sm:text-sm font-bold text-ink">contact@saphilhouse.com</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Locations Card -->
+          <div class="bg-white rounded-[28px] p-6 border border-line shadow-luxury space-y-4">
+            <h3 class="font-urbanist font-bold text-lg text-ink">Nos Résidences à Ouagadougou</h3>
+            
+            <div class="space-y-3 text-xs text-ink-muted">
+              <div class="flex items-start gap-3">
+                <i data-lucide="map-pin" class="w-4 h-4 text-gold-deep shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="text-ink text-sm block">Dassasgo (Secteur 28)</strong>
+                  <span>À proximité de l'Échangeur de l'Est • Appartements VIP & Duplex</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <i data-lucide="map-pin" class="w-4 h-4 text-gold-deep shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="text-ink text-sm block">Ouaga 2000 (Zone Résidentielle)</strong>
+                  <span>Secteur Ambassades • Villas contemporaines d'architecte avec piscine</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <i data-lucide="map-pin" class="w-4 h-4 text-gold-deep shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="text-ink text-sm block">Somgandé & Koulouba</strong>
+                  <span>Penthouses rooftop & Studios d'affaires avec bureau dédié</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Inquiry Form (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-[32px] p-6 sm:p-10 border border-line shadow-luxury">
+          <h2 class="font-urbanist text-2xl font-bold text-ink mb-2">Formulaire de Réservation</h2>
+          <p class="text-xs text-ink-muted mb-6">Remplissez vos critères, notre concierge vous confirme la disponibilité et les tarifs sous 15 minutes.</p>
+
+          <form onsubmit="handleContactPageSubmit(event)" class="space-y-4">
+            <div>
+              <label for="contactProperty" class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">Bien souhaité</label>
+              <select id="contactProperty" name="contactProperty" aria-label="Sélectionnez le bien souhaité" class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold text-ink focus:outline-none focus:ring-1 focus:ring-gold">
+                <option value="Suite Royale Les Palmiers (Dassasgo - 45 000 FCFA/nuit)">Suite Royale Les Palmiers — Dassasgo (45 000 FCFA/nuit)</option>
+                <option value="Villa Royale Présidence (Ouaga 2000 - 120 000 FCFA/nuit)">Villa Royale Présidence — Ouaga 2000 (120 000 FCFA/nuit)</option>
+                <option value="Le Belvédère Rooftop (Somgandé - 60 000 FCFA/nuit)">Le Belvédère Rooftop — Somgandé (60 000 FCFA/nuit)</option>
+                <option value="Duplex Contemporain 4 Pièces (Dassasgo - 85 000 FCFA/nuit)">Duplex Contemporain — Dassasgo (85 000 FCFA/nuit)</option>
+                <option value="Suite Executive Mission Pro (Koulouba - 50 000 FCFA/nuit)">Suite Executive Mission Pro — Koulouba (50 000 FCFA/nuit)</option>
+                <option value="Moyen ou Long Séjour (Bail Mensuel)">Moyen ou Long Séjour (Bail Mensuel)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="contactArrival" class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">Date d'arrivée</label>
+                <input type="date" id="contactArrival" name="contactArrival" aria-label="Date d'arrivée" required class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-xs sm:text-sm text-ink focus:outline-none focus:ring-1 focus:ring-gold" />
+              </div>
+              <div>
+                <label for="contactDeparture" class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">Date de départ</label>
+                <input type="date" id="contactDeparture" name="contactDeparture" aria-label="Date de départ" required class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-xs sm:text-sm text-ink focus:outline-none focus:ring-1 focus:ring-gold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="contactName" class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">Votre Nom & Prénom</label>
+                <input type="text" id="contactName" name="contactName" placeholder="Ex: Jean-Luc Kaboré" aria-label="Votre nom et prénom" required class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-xs sm:text-sm text-ink focus:outline-none focus:ring-1 focus:ring-gold" />
+              </div>
+              <div>
+                <label for="contactPhone" class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">Téléphone / WhatsApp</label>
+                <input type="tel" id="contactPhone" name="contactPhone" placeholder="+226 ... ou indicatif pays" aria-label="Votre numéro de téléphone ou WhatsApp" required class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-xs sm:text-sm text-ink focus:outline-none focus:ring-1 focus:ring-gold" />
+              </div>
+            </div>
+
+            <div>
+              <label for="contactNotes" class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">Précisions ou demandes spécifiques</label>
+              <textarea id="contactNotes" name="contactNotes" rows="3" placeholder="Heure estimée d'atterrissage, besoin de navette aéroport, facture société avec IFU..." aria-label="Précisions ou demandes spécifiques" class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-xs sm:text-sm text-ink focus:outline-none focus:ring-1 focus:ring-gold"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-4 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+              <span>Envoyer la demande sur WhatsApp</span>
+            </button>
+          </form>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-ink text-white border-t border-stone-800 pt-12 pb-10 px-4 sm:px-6">
+    <div class="max-w-[1040px] mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-white/60 gap-4">
+      <div class="flex items-center gap-2">
+        <img src="assets/logo.png" alt="Saphil House" class="w-6 h-6 object-contain" />
+        <span class="font-urbanist font-bold text-white text-sm">Saphil House Ouagadougou</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="index.html" class="hover:text-gold-soft transition-colors">Accueil</a>
+        <a href="mentions-legales.html" class="hover:text-gold-soft transition-colors">Mentions Légales</a>
+        <a href="politique-confidentialite.html" class="hover:text-gold-soft transition-colors">Confidentialité</a>
+        <a href="conditions-generales.html" class="hover:text-gold-soft transition-colors">Conditions Générales</a>
+        <a href="contact.html" class="text-gold-soft font-semibold">Contact</a>
+      </div>
+      <p>© 2026 Saphil House. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // Default dates
+    const today = new Date();
+    const tom = new Date(today);
+    tom.setDate(tom.getDate() + 1);
+    const dep = new Date(tom);
+    dep.setDate(dep.getDate() + 3);
+    const toISO = (d) => d.toISOString().split('T')[0];
+    document.getElementById('contactArrival').value = toISO(tom);
+    document.getElementById('contactDeparture').value = toISO(dep);
+
+    function handleContactPageSubmit(e) {
+      e.preventDefault();
+      const prop = document.getElementById('contactProperty').value;
+      const arr = document.getElementById('contactArrival').value;
+      const dep = document.getElementById('contactDeparture').value;
+      const name = document.getElementById('contactName').value;
+      const phone = document.getElementById('contactPhone').value;
+      const notes = document.getElementById('contactNotes').value;
+
+      const msg = `Bonjour Saphil House,\n\nJe souhaite réserver un séjour via le site web :\n` +
+        `- Nom : ${name}\n` +
+        `- Téléphone : ${phone}\n` +
+        `- Logement : ${prop}\n` +
+        `- Arrivée : ${arr}\n` +
+        `- Départ : ${dep}\n` +
+        (notes ? `- Demande particulière : ${notes}\n` : '') +
+        `\nMerci de me confirmer la disponibilité.`;
+
+      window.open(`https://wa.me/22676997687?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+  </script>
+</body>
+</html>

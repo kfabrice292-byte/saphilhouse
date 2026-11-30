@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Temp audio / dev frames
+assets/user_video_frames/
+*.wav
+assets/agapeo_video.mp4
+assets/promo_audio.m4a
+assets/voiceover.mp3
+assets/saphil_motion_voice.mp3
+assets/batiment_fond_blanc.mp4
+assets/batiment_intro.mp4
+assets/gemini_video.mp4
+.agents/

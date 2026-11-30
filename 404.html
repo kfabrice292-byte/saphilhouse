@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Introuvable (404) | Saphil House Ouagadougou</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            urbanist: ['"Urbanist"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            background: '#FAF8F5',
+            paper: '#F5F0EA',
+            ink: '#0D1118',
+            'ink-muted': '#5D6472',
+            line: 'rgba(13, 17, 24, 0.08)',
+            gold: {
+              DEFAULT: '#C59A27',
+              deep: '#9B7415',
+              soft: '#E5C460',
+              light: '#FDF7E5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-[#FAF8F5] text-ink flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="p-6 flex items-center justify-between max-w-[1040px] mx-auto w-full">
+    <a href="index.html" class="flex items-center gap-2.5">
+      <img src="assets/logo.png" alt="Saphil House" class="w-8 h-8 object-contain" />
+      <span class="font-urbanist font-extrabold text-base tracking-tight text-ink uppercase">
+        SAPHIL <span class="font-light text-stone-500">HOUSE</span>
+      </span>
+    </a>
+    <a href="index.html" class="text-xs font-semibold text-stone-700 hover:text-gold-deep transition-colors">
+      Retour à l'accueil
+    </a>
+  </header>
+
+  <!-- Content -->
+  <main class="flex-1 flex items-center justify-center p-6 text-center">
+    <div class="max-w-md mx-auto space-y-6">
+      <span class="inline-block text-xs font-bold uppercase tracking-widest text-gold-deep px-3.5 py-1 rounded-full bg-gold-light border border-gold/25">
+        Erreur 404
+      </span>
+      <h1 class="font-urbanist text-4xl sm:text-5xl font-extrabold text-ink tracking-tight">
+        Page Introuvable
+      </h1>
+      <p class="text-sm text-ink-muted leading-relaxed">
+        L'adresse demandée n'existe pas ou a été déplacée. Retrouvez l'ensemble de nos résidences meublées et nos tarifs sur la page d'accueil.
+      </p>
+      <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="index.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-ink hover:bg-stone-800 text-white font-medium px-6 py-3 rounded-full text-xs shadow-sm transition-all">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Retour à l'accueil</span>
+        </a>
+        <a href="https://wa.me/22676997687" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-semibold px-6 py-3 rounded-full text-xs border border-[#25D366]/30 transition-all" rel="noopener noreferrer">
+          <i data-lucide="message-circle" class="w-4 h-4 text-[#25D366]"></i>
+          <span>Assistance Concierge</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="p-6 text-center text-xs text-stone-500 border-t border-line">
+    © 2026 Saphil House Ouagadougou. Tous droits réservés.
+  </footer>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>
