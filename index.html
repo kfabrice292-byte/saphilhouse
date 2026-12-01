@@ -123,11 +123,17 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    html {
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       background-color: #FAF8F5;
       color: #0D1118;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      overflow-x: hidden;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
     }
     .title-accent {
       color: #C59A27;
@@ -153,53 +159,83 @@
       box-shadow: 0 25px 50px -12px rgba(13, 17, 24, 0.12), 0 4px 12px rgba(13, 17, 24, 0.04);
     }
     
-    /* 3D Stacked Card Deck (Agapeo Style) */
+    /* 3D Stacked Card Deck (Agapeo Style — Mobile & Desktop Optimized) */
+    #deckContainer {
+      perspective: 1200px;
+      -webkit-perspective: 1200px;
+    }
     .deck-card {
       position: absolute;
       inset: 0;
-      border-radius: 36px;
+      border-radius: 28px;
       overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(13, 17, 24, 0.28), 0 8px 24px -4px rgba(13, 17, 24, 0.15);
-      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+      box-shadow: 0 20px 40px -12px rgba(13, 17, 24, 0.24), 0 6px 18px -4px rgba(13, 17, 24, 0.12);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
       cursor: grab;
       -webkit-user-select: none;
       user-select: none;
       touch-action: pan-y;
       background-color: #0D1118;
       border: 1px solid rgba(255, 255, 255, 0.14);
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    @media (min-width: 640px) {
+      .deck-card {
+        border-radius: 36px;
+        box-shadow: 0 25px 50px -12px rgba(13, 17, 24, 0.28), 0 8px 24px -4px rgba(13, 17, 24, 0.15);
+      }
     }
     .deck-card:active {
       cursor: grabbing;
     }
     .deck-card.swiping-left {
-      transform: translate3d(-140%, 15px, 0) rotate(-16deg) !important;
+      transform: translate3d(-125%, 12px, 0) rotate(-14deg) !important;
       opacity: 0 !important;
     }
     .deck-card.swiping-right {
-      transform: translate3d(140%, 15px, 0) rotate(16deg) !important;
+      transform: translate3d(125%, 12px, 0) rotate(14deg) !important;
       opacity: 0 !important;
     }
     
-    /* Reveal on scroll */
+    /* Reveal on scroll (Snappier on mobile) */
     .reveal {
       opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(16px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: opacity, transform;
+    }
+    @media (min-width: 768px) {
+      .reveal {
+        transform: translateY(20px);
+        transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      }
     }
     .reveal.active {
       opacity: 1;
       transform: translateY(0);
     }
-    
-    /* 3D Perspective Card Tilt */
-    .tilt-card {
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
-      transform-style: preserve-3d;
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
     }
-    .tilt-card:hover {
-      transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
-      box-shadow: 0 28px 56px -14px rgba(13, 17, 24, 0.14);
+    
+    /* 3D Perspective Card Tilt — Desktop hover only (avoids sticky hover on phones) */
+    .tilt-card {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .tilt-card {
+        transform-style: preserve-3d;
+      }
+      .tilt-card:hover {
+        transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
+        box-shadow: 0 28px 56px -14px rgba(13, 17, 24, 0.14);
+      }
     }
 
     /* Stylized Luxury Icon Badge */
@@ -211,12 +247,14 @@
       background: linear-gradient(135deg, rgba(253, 247, 229, 0.95) 0%, rgba(248, 244, 238, 0.85) 100%);
       border: 1px solid rgba(197, 154, 39, 0.25);
       box-shadow: 0 2px 8px -2px rgba(197, 154, 39, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .icon-badge:hover {
-      transform: scale(1.08) rotate(2deg);
-      border-color: rgba(197, 154, 39, 0.5);
-      box-shadow: 0 6px 18px -2px rgba(197, 154, 39, 0.22);
+    @media (hover: hover) and (pointer: fine) {
+      .icon-badge:hover {
+        transform: scale(1.08) rotate(2deg);
+        border-color: rgba(197, 154, 39, 0.5);
+        box-shadow: 0 6px 18px -2px rgba(197, 154, 39, 0.22);
+      }
     }
 
     /* Scroll Reading Progress Bar */
@@ -228,8 +266,9 @@
       background: linear-gradient(90deg, #9B7415 0%, #C59A27 50%, #E5C460 100%);
       z-index: 9999;
       width: 0%;
-      transition: width 0.1s ease-out;
+      transition: width 0.08s linear;
       box-shadow: 0 1px 8px rgba(197, 154, 39, 0.6);
+      pointer-events: none;
     }
 
     /* Active Navbar Link Pill */
@@ -237,6 +276,37 @@
       background-color: #0D1118;
       color: #FFFFFF !important;
       box-shadow: 0 4px 12px rgba(13, 17, 24, 0.15);
+    }
+
+    /* Animated Mobile Drawer */
+    #mobileMenu {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.24s;
+    }
+    #mobileMenu.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+    #mobileMenuBackdrop {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s;
+    }
+    #mobileMenuBackdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    /* Safe area for floating WhatsApp button on modern phones */
+    .safe-bottom-fab {
+      bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
     }
 
     /* Shimmer Effect for Badges */
@@ -255,16 +325,18 @@
       transform: rotate(25deg) translateX(-150%);
       transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .shimmer-badge:hover::after {
-      transform: rotate(25deg) translateX(150%);
+    @media (hover: hover) and (pointer: fine) {
+      .shimmer-badge:hover::after {
+        transform: rotate(25deg) translateX(150%);
+      }
+      .magnetic-btn:hover {
+        transform: translateY(-2px);
+      }
     }
 
     /* Magnetic micro-lift */
     .magnetic-btn {
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
-    }
-    .magnetic-btn:hover {
-      transform: translateY(-2px);
     }
   </style>
 </head>
@@ -273,16 +345,19 @@
   <!-- Top Scroll Reading Progress Indicator -->
   <div id="scrollProgress"></div>
 
+  <!-- Mobile Menu Backdrop -->
+  <div id="mobileMenuBackdrop" onclick="closeMobileMenu()" class="fixed inset-0 z-40 bg-ink/35 backdrop-blur-sm md:hidden" aria-hidden="true"></div>
+
   <!-- ================= FLOATING PILL NAVBAR (Identical to Agapeo) ================= -->
-  <header id="mainHeader" class="fixed top-4 sm:top-5 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-300">
-    <div id="navbarPill" class="max-w-[1040px] mx-auto bg-white/95 backdrop-blur-md rounded-full border border-stone-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)] px-4 sm:px-7 py-2.5 sm:py-3 flex items-center justify-between gap-4 pointer-events-auto transition-all duration-300">
+  <header id="mainHeader" class="fixed top-3 sm:top-5 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-300">
+    <div id="navbarPill" class="max-w-[1040px] mx-auto bg-white/95 backdrop-blur-md rounded-full border border-stone-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)] px-3.5 sm:px-7 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 pointer-events-auto transition-all duration-300">
       
       <!-- Brand Logo (Left) -->
-      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 shrink-0 group min-w-0">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white p-0.5 border border-stone-200 shadow-xs overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
           <img src="assets/logo.png" alt="Saphil House" class="w-full h-full object-contain" />
         </div>
-        <span class="font-urbanist font-extrabold text-[15px] sm:text-[17px] tracking-tight text-ink uppercase group-hover:text-gold-deep transition-colors">
+        <span class="font-urbanist font-extrabold text-[14px] min-[375px]:text-[15px] sm:text-[17px] tracking-tight text-ink uppercase group-hover:text-gold-deep transition-colors truncate">
           SAPHIL <span class="font-light text-stone-500">HOUSE</span>
         </span>
       </a>
@@ -297,40 +372,65 @@
       </nav>
 
       <!-- Action Area (Right - Secondary Link + Pill Button) -->
-      <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-5 shrink-0">
         <a href="contact.html" class="hidden sm:inline-block text-[14px] font-medium text-stone-600 hover:text-stone-950 transition-colors whitespace-nowrap">
           Contact
         </a>
-        <button onclick="openBookingModal()" class="bg-[#0D1118] hover:bg-stone-800 text-white text-[13px] sm:text-[13.5px] font-semibold px-4 sm:px-6 py-2 sm:py-2.5 rounded-full shadow-sm hover:shadow active:scale-95 transition-all whitespace-nowrap">
+        <button onclick="openBookingModal()" class="bg-[#0D1118] hover:bg-stone-800 text-white text-[12.5px] sm:text-[13.5px] font-semibold px-3.5 sm:px-6 py-2 sm:py-2.5 rounded-full shadow-sm hover:shadow active:scale-95 transition-all whitespace-nowrap">
           Réserver
         </button>
 
-        <!-- Mobile Menu Toggle Button -->
-        <button id="mobileMenuBtn" aria-label="Menu" class="md:hidden p-1.5 text-stone-700 hover:text-ink focus:outline-none rounded-full hover:bg-stone-100 transition-colors">
-          <i data-lucide="menu" class="w-5 h-5"></i>
+        <!-- Mobile Menu Toggle Button (40x40 touch target) -->
+        <button id="mobileMenuBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobileMenu" class="md:hidden w-10 h-10 flex items-center justify-center text-stone-700 hover:text-ink focus:outline-none rounded-full hover:bg-stone-100 active:scale-95 transition-all">
+          <i id="mobileMenuIcon" data-lucide="menu" class="w-5 h-5"></i>
         </button>
       </div>
 
     </div>
 
-    <!-- Mobile Floating Drawer (Appears cleanly below the pill) -->
-    <div id="mobileMenu" class="hidden md:hidden max-w-sm mx-auto mt-2 bg-white/98 backdrop-blur-xl rounded-3xl border border-stone-200/80 shadow-[0_20px_50px_rgba(0,0,0,0.15)] p-5 space-y-3 pointer-events-auto">
-      <div class="flex flex-col space-y-2 text-[14.5px] font-medium text-stone-700">
-        <a href="#decouvrir" onclick="toggleMobileMenu()" class="hover:text-gold-deep py-2 px-3 rounded-xl hover:bg-stone-50 transition-colors">Découvrir</a>
-        <a href="#residences" onclick="toggleMobileMenu()" class="hover:text-gold-deep py-2 px-3 rounded-xl hover:bg-stone-50 transition-colors">Nos Résidences</a>
-        <a href="#video-tour" onclick="toggleMobileMenu()" class="hover:text-gold-deep py-2 px-3 rounded-xl hover:bg-stone-50 transition-colors">Visite Vidéo</a>
-        <a href="#comment-ca-marche" onclick="toggleMobileMenu()" class="hover:text-gold-deep py-2 px-3 rounded-xl hover:bg-stone-50 transition-colors">Comment ça marche</a>
-        <a href="#tarifs" onclick="toggleMobileMenu()" class="hover:text-gold-deep py-2 px-3 rounded-xl hover:bg-stone-50 transition-colors">Tarifs</a>
-        <a href="#temoignages" onclick="toggleMobileMenu()" class="hover:text-gold-deep py-2 px-3 rounded-xl hover:bg-stone-50 transition-colors">Témoignages</a>
-        <a href="#faq" onclick="toggleMobileMenu()" class="hover:text-gold-deep py-2 px-3 rounded-xl hover:bg-stone-50 transition-colors">FAQ</a>
-        <a href="contact.html" onclick="toggleMobileMenu()" class="hover:text-gold-deep py-2 px-3 rounded-xl hover:bg-stone-50 transition-colors">Contact & Accès</a>
-      </div>
-      <div class="pt-3 border-t border-stone-100 flex flex-col gap-2">
-        <a href="tel:+22676997687" class="flex items-center justify-center gap-2 py-2.5 rounded-full border border-stone-200 text-ink font-semibold text-xs hover:bg-stone-50 transition-colors">
-          <i data-lucide="phone" class="w-3.5 h-3.5 text-gold-deep"></i>
+    <!-- Mobile Floating Drawer (Smoothly animated below the pill) -->
+    <div id="mobileMenu" class="md:hidden max-w-md mx-auto mt-2.5 bg-white/95 backdrop-blur-xl rounded-[26px] border border-stone-200/90 shadow-[0_24px_60px_rgba(13,17,24,0.18)] p-4 sm:p-5 max-h-[calc(100dvh-96px)] overflow-y-auto">
+      <nav aria-label="Navigation mobile" class="grid grid-cols-2 gap-1.5 text-[14px] font-medium text-stone-700">
+        <a href="#decouvrir" onclick="closeMobileMenu()" class="flex items-center gap-2 hover:text-gold-deep py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60 active:scale-[0.98] transition-all">
+          <i data-lucide="compass" class="w-4 h-4 text-gold-deep shrink-0"></i>
+          <span>Découvrir</span>
+        </a>
+        <a href="#residences" onclick="closeMobileMenu()" class="flex items-center gap-2 hover:text-gold-deep py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60 active:scale-[0.98] transition-all">
+          <i data-lucide="home" class="w-4 h-4 text-gold-deep shrink-0"></i>
+          <span>Résidences</span>
+        </a>
+        <a href="#video-tour" onclick="closeMobileMenu()" class="flex items-center gap-2 hover:text-gold-deep py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60 active:scale-[0.98] transition-all">
+          <i data-lucide="play-circle" class="w-4 h-4 text-gold-deep shrink-0"></i>
+          <span>Visite Vidéo</span>
+        </a>
+        <a href="#comment-ca-marche" onclick="closeMobileMenu()" class="flex items-center gap-2 hover:text-gold-deep py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60 active:scale-[0.98] transition-all">
+          <i data-lucide="list-checks" class="w-4 h-4 text-gold-deep shrink-0"></i>
+          <span>Étapes</span>
+        </a>
+        <a href="#tarifs" onclick="closeMobileMenu()" class="flex items-center gap-2 hover:text-gold-deep py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60 active:scale-[0.98] transition-all">
+          <i data-lucide="tag" class="w-4 h-4 text-gold-deep shrink-0"></i>
+          <span>Tarifs</span>
+        </a>
+        <a href="#temoignages" onclick="closeMobileMenu()" class="flex items-center gap-2 hover:text-gold-deep py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60 active:scale-[0.98] transition-all">
+          <i data-lucide="star" class="w-4 h-4 text-gold-deep shrink-0"></i>
+          <span>Avis</span>
+        </a>
+        <a href="#faq" onclick="closeMobileMenu()" class="flex items-center gap-2 hover:text-gold-deep py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60 active:scale-[0.98] transition-all">
+          <i data-lucide="help-circle" class="w-4 h-4 text-gold-deep shrink-0"></i>
+          <span>FAQ</span>
+        </a>
+        <a href="contact.html" onclick="closeMobileMenu()" class="flex items-center gap-2 hover:text-gold-deep py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60 active:scale-[0.98] transition-all">
+          <i data-lucide="map-pin" class="w-4 h-4 text-gold-deep shrink-0"></i>
+          <span>Contact</span>
+        </a>
+      </nav>
+      <div class="mt-3.5 pt-3.5 border-t border-stone-100 flex flex-col gap-2">
+        <a href="tel:+22676997687" class="flex items-center justify-center gap-2 py-3 rounded-full border border-stone-200 text-ink font-semibold text-[13px] hover:bg-stone-50 active:scale-[0.98] transition-all">
+          <i data-lucide="phone" class="w-4 h-4 text-gold-deep"></i>
           <span>Appeler le +226 76 99 76 87</span>
         </a>
-        <button onclick="openBookingModal(); toggleMobileMenu();" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-full bg-ink text-white font-semibold text-xs shadow">
+        <button onclick="closeMobileMenu(); openBookingModal();" class="w-full flex items-center justify-center gap-2 py-3 rounded-full bg-ink text-white font-semibold text-[13px] shadow active:scale-[0.98] transition-all">
+          <i data-lucide="calendar" class="w-4 h-4 text-gold-soft"></i>
           <span>Réserver un séjour</span>
         </button>
       </div>
@@ -340,54 +440,54 @@
   <main>
 
     <!-- ================= SECTION 1: HERO CONTAINER ================= -->
-    <section class="relative isolate mx-3 sm:mx-5 mt-2 sm:mt-3 overflow-hidden rounded-[28px] sm:rounded-[40px] bg-white px-4 pt-24 sm:pt-28 pb-20 lg:pb-28 shadow-luxury" id="top">
+    <section class="relative isolate mx-2.5 sm:mx-5 mt-2 sm:mt-3 overflow-hidden rounded-[24px] sm:rounded-[40px] bg-white px-4 sm:px-6 pt-20 sm:pt-28 pb-12 sm:pb-20 lg:pb-28 shadow-luxury" id="top">
       
-      <div class="mx-auto grid max-w-[1240px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+      <div class="mx-auto grid max-w-[1240px] items-center gap-10 sm:gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         
         <!-- Left Column -->
-        <div class="text-center lg:text-left reveal">
+        <div class="text-center lg:text-left reveal active">
           
-          <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-blush border border-line px-3.5 py-1.5 text-[12px] font-semibold text-ink sm:mb-7 sm:text-[13px] shadow-xs">
-            <span class="size-6 place-items-center rounded-full bg-white grid shadow-xs">
-              <img src="assets/logo.png" alt="Saphil" class="size-4 object-contain" />
+          <div class="mb-5 inline-flex items-center gap-2 rounded-full bg-blush border border-line px-3 py-1.5 text-[11.5px] font-semibold text-ink sm:mb-7 sm:px-3.5 sm:text-[13px] shadow-xs max-w-full">
+            <span class="size-5 sm:size-6 place-items-center rounded-full bg-white grid shadow-xs shrink-0">
+              <img src="assets/logo.png" alt="Saphil" class="size-3.5 sm:size-4 object-contain" />
             </span>
-            <span>Résidences meublées & immobilier à Ouagadougou</span>
+            <span class="truncate">Résidences meublées & immobilier à Ouagadougou</span>
           </div>
 
-          <h1 class="font-urbanist text-[clamp(34px,5.5vw,76px)] leading-[1.04] font-semibold tracking-[-0.035em] text-ink">
+          <h1 class="font-urbanist text-[clamp(30px,7.5vw,76px)] leading-[1.08] sm:leading-[1.04] font-semibold tracking-[-0.03em] sm:tracking-[-0.035em] text-ink">
             Séjournez dans un cadre <span class="title-accent underline decoration-gold/40 decoration-wavy decoration-1">soigné</span> et entièrement équipé.
           </h1>
 
-          <p class="mx-auto mt-6 max-w-[540px] text-[16px] leading-relaxed text-ink-muted sm:text-[17px] lg:mx-0 font-normal">
+          <p class="mx-auto mt-4 sm:mt-6 max-w-[540px] text-[15px] leading-relaxed text-ink-muted sm:text-[17px] lg:mx-0 font-normal">
             Appartements meublés grand confort à Dassasgo et villas à Ouaga 2000. Climatisation, groupe électrogène automatique, forage avec surpresseur, fibre optique et gardiennage permanent.
           </p>
 
-          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
-            <button onclick="openBookingModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-ink hover:bg-stone-800 text-white font-medium px-7 py-3.5 rounded-full text-[14px] shadow-sm hover:shadow-lg active:scale-95 transition-all">
+          <div class="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
+            <button onclick="openBookingModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-ink hover:bg-stone-800 text-white font-medium px-7 py-3.5 sm:py-3.5 rounded-full text-[14px] shadow-sm hover:shadow-lg active:scale-[0.98] transition-all">
               <span>Voir les disponibilités</span>
               <i data-lucide="arrow-right" class="w-4 h-4 text-gold-soft"></i>
             </button>
-            <a href="https://wa.me/22676997687?text=Bonjour%20Saphil%20House,%20je%20souhaite%20des%20informations%20pour%20un%20logement." target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-semibold px-6 py-3.5 rounded-full text-[14px] border border-[#25D366]/30 transition-all" rel="noopener noreferrer">
+            <a href="https://wa.me/22676997687?text=Bonjour%20Saphil%20House,%20je%20souhaite%20des%20informations%20pour%20un%20logement." target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-semibold px-6 py-3.5 rounded-full text-[14px] border border-[#25D366]/30 active:scale-[0.98] transition-all" rel="noopener noreferrer">
               <i data-lucide="message-circle" class="w-4 h-4 text-[#25D366]"></i>
               <span>Échanger sur WhatsApp</span>
             </a>
           </div>
 
-          <div class="mt-10 pt-8 border-t border-line flex flex-wrap items-center justify-center lg:justify-start gap-6 text-[13px] text-ink-muted">
+          <div class="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-line flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-3 sm:gap-6 text-[12.5px] sm:text-[13px] text-ink-muted">
             <div class="flex items-center gap-2">
-              <span class="icon-badge w-6 h-6 rounded-md">
+              <span class="icon-badge w-6 h-6 rounded-md shrink-0">
                 <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-deep"></i>
               </span>
               <span>Biens 100% vérifiés</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="icon-badge w-6 h-6 rounded-md">
+              <span class="icon-badge w-6 h-6 rounded-md shrink-0">
                 <i data-lucide="zap" class="w-3.5 h-3.5 text-gold-deep"></i>
               </span>
               <span>Relais énergie automatique</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="icon-badge w-6 h-6 rounded-md">
+              <span class="icon-badge w-6 h-6 rounded-md shrink-0">
                 <i data-lucide="clock" class="w-3.5 h-3.5 text-gold-deep"></i>
               </span>
               <span>Gardiennage H24</span>
@@ -398,25 +498,25 @@
 
         <!-- Right Column: iPhone Mockup Frame -->
         <div class="reveal">
-          <div class="relative mx-auto w-full max-w-[500px]">
+          <div class="relative mx-auto w-full max-w-[340px] sm:max-w-[480px] lg:max-w-[500px]">
             
-            <div class="relative mx-auto w-[290px] sm:w-[325px] aspect-[365/720] rounded-[50px] bg-ink p-3 shadow-2xl ring-1 ring-black/10 tilt-card">
+            <div class="relative mx-auto w-[270px] min-[390px]:w-[292px] sm:w-[325px] aspect-[365/700] sm:aspect-[365/720] rounded-[44px] sm:rounded-[50px] bg-ink p-2.5 sm:p-3 shadow-2xl ring-1 ring-black/10 tilt-card">
               
-              <div class="relative w-full h-full bg-white rounded-[40px] overflow-hidden flex flex-col">
+              <div class="relative w-full h-full bg-white rounded-[36px] sm:rounded-[40px] overflow-hidden flex flex-col">
                 
-                <div class="flex items-center justify-between px-6 pt-3 pb-1 text-[12px] font-semibold text-ink">
+                <div class="flex items-center justify-between px-5 sm:px-6 pt-2.5 sm:pt-3 pb-1 text-[11px] sm:text-[12px] font-semibold text-ink">
                   <span>09:41</span>
-                  <div class="w-20 h-4 bg-ink rounded-full mx-auto -mt-1"></div>
+                  <div class="w-16 sm:w-20 h-3.5 sm:h-4 bg-ink rounded-full mx-auto -mt-0.5"></div>
                   <div class="flex items-center gap-1.5">
                     <i data-lucide="wifi" class="w-3 h-3"></i>
                     <i data-lucide="battery" class="w-3.5 h-3.5"></i>
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between px-4 py-2 border-b border-line bg-stone-50/50">
+                <div class="flex items-center justify-between px-3.5 sm:px-4 py-2 border-b border-line bg-stone-50/50">
                   <div class="flex items-center gap-2">
-                    <img src="assets/logo.png" alt="Logo" class="w-6 h-6 object-contain" />
-                    <span class="font-urbanist font-bold text-[15px] text-ink">Saphil House</span>
+                    <img src="assets/logo.png" alt="Logo" class="w-5 h-5 sm:w-6 sm:h-6 object-contain" />
+                    <span class="font-urbanist font-bold text-[14px] sm:text-[15px] text-ink">Saphil House</span>
                   </div>
                   <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -424,54 +524,54 @@
                   </span>
                 </div>
 
-                <div class="p-3 flex-1 flex flex-col justify-between">
+                <div class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between">
                   <div>
-                    <div class="relative h-48 rounded-2xl overflow-hidden bg-stone-100 group">
+                    <div class="relative h-40 sm:h-48 rounded-2xl overflow-hidden bg-stone-100 group">
                       <img src="assets/apartment_dassasgo.jpg" alt="Appartement meublé Dassasgo" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                      <div class="absolute top-2.5 left-2.5 bg-ink/85 backdrop-blur-md text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                      <div class="absolute top-2 left-2 bg-ink/85 backdrop-blur-md text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
                         Dassasgo, Ouagadougou
                       </div>
-                      <div class="absolute bottom-2.5 right-2.5 bg-white/95 backdrop-blur-sm text-ink text-[12px] font-bold px-2.5 py-1 rounded-lg shadow">
+                      <div class="absolute bottom-2 right-2 bg-white/95 backdrop-blur-sm text-ink text-[11px] sm:text-[12px] font-bold px-2.5 py-1 rounded-lg shadow">
                         45 000 FCFA <span class="text-[9px] font-normal text-ink-muted">/ nuit</span>
                       </div>
                     </div>
 
-                    <div class="mt-3 space-y-1">
-                      <h4 class="font-bold text-[14px] text-ink leading-snug">Appartement Meublé VIP</h4>
-                      <p class="text-[11px] text-ink-muted leading-relaxed">
+                    <div class="mt-2.5 sm:mt-3 space-y-1">
+                      <h4 class="font-bold text-[13.5px] sm:text-[14px] text-ink leading-snug">Appartement Meublé VIP</h4>
+                      <p class="text-[10.5px] sm:text-[11px] text-ink-muted leading-relaxed">
                         Salon avec mur texturé rétroéclairé, Smart TV, climatisation, cuisine équipée, parking fermé.
                       </p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-1.5 mt-2.5 text-[10px] text-ink font-medium">
                       <div class="bg-blush border border-line px-2 py-1 rounded-lg flex items-center gap-1.5">
-                        <span class="icon-badge w-4 h-4 rounded">
+                        <span class="icon-badge w-4 h-4 rounded shrink-0">
                           <i data-lucide="zap" class="w-2.5 h-2.5 text-gold-deep"></i>
                         </span>
-                        <span>Groupe secours</span>
+                        <span class="truncate">Groupe secours</span>
                       </div>
                       <div class="bg-blush border border-line px-2 py-1 rounded-lg flex items-center gap-1.5">
-                        <span class="icon-badge w-4 h-4 rounded">
+                        <span class="icon-badge w-4 h-4 rounded shrink-0">
                           <i data-lucide="droplet" class="w-2.5 h-2.5 text-blue-600"></i>
                         </span>
-                        <span>Forage + Bâche</span>
+                        <span class="truncate">Forage + Bâche</span>
                       </div>
                       <div class="bg-blush border border-line px-2 py-1 rounded-lg flex items-center gap-1.5">
-                        <span class="icon-badge w-4 h-4 rounded">
+                        <span class="icon-badge w-4 h-4 rounded shrink-0">
                           <i data-lucide="wifi" class="w-2.5 h-2.5 text-emerald-600"></i>
                         </span>
-                        <span>Fibre optique</span>
+                        <span class="truncate">Fibre optique</span>
                       </div>
                       <div class="bg-blush border border-line px-2 py-1 rounded-lg flex items-center gap-1.5">
-                        <span class="icon-badge w-4 h-4 rounded">
+                        <span class="icon-badge w-4 h-4 rounded shrink-0">
                           <i data-lucide="shield" class="w-2.5 h-2.5 text-amber-600"></i>
                         </span>
-                        <span>Gardien H24</span>
+                        <span class="truncate">Gardien H24</span>
                       </div>
                     </div>
                   </div>
 
-                  <button onclick="openBookingModal('Appartement VIP Dassasgo', '45 000 FCFA')" class="w-full mt-3 py-2.5 bg-ink hover:bg-stone-800 text-white font-semibold text-[12px] rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all">
+                  <button onclick="openBookingModal('Appartement VIP Dassasgo', '45 000 FCFA')" class="w-full mt-2.5 sm:mt-3 py-2.5 bg-ink hover:bg-stone-800 text-white font-semibold text-[12px] rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all">
                     <span>Réserver cet appartement</span>
                     <i data-lucide="arrow-right" class="w-3 h-3 text-gold-soft"></i>
                   </button>
@@ -480,24 +580,26 @@
               </div>
             </div>
 
-            <!-- Floating Badges -->
-            <div class="absolute -top-4 -left-4 sm:-left-8 bg-white border border-line rounded-2xl p-3 shadow-luxury flex items-center gap-3 animate-float-slow z-20">
-              <span class="icon-badge w-9 h-9 rounded-xl">
-                <i data-lucide="map-pin" class="w-4 h-4 text-gold-deep"></i>
-              </span>
-              <div class="text-left">
-                <p class="text-[11px] font-bold text-ink">Dassasgo & Ouaga 2000</p>
-                <p class="text-[10px] text-ink-muted">Secteurs sécurisés & accessibles</p>
+            <!-- Info Badges: Clean 2-col strip on mobile (zero overflow), floating around iPhone on sm+ -->
+            <div class="mt-4 grid grid-cols-2 gap-2.5 sm:mt-0 sm:block">
+              <div class="sm:absolute sm:-top-4 sm:-left-4 lg:-left-8 bg-white border border-line rounded-2xl p-2.5 sm:p-3 shadow-luxury flex items-center gap-2 sm:gap-3 sm:animate-float-slow z-20">
+                <span class="icon-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-gold-deep"></i>
+                </span>
+                <div class="text-left min-w-0">
+                  <p class="text-[11px] font-bold text-ink leading-tight truncate">Dassasgo & Ouaga 2000</p>
+                  <p class="text-[10px] text-ink-muted leading-tight truncate">Secteurs sécurisés</p>
+                </div>
               </div>
-            </div>
 
-            <div class="absolute -bottom-4 -right-4 sm:-right-6 bg-white border border-line rounded-2xl p-3 shadow-luxury flex items-center gap-3 animate-float-alt z-20">
-              <span class="icon-badge w-9 h-9 rounded-xl bg-emerald-50 border-emerald-200">
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
-              </span>
-              <div class="text-left">
-                <p class="text-[11px] font-bold text-ink">Facture avec IFU</p>
-                <p class="text-[10px] text-ink-muted">Normalisé entreprises & ONG</p>
+              <div class="sm:absolute sm:-bottom-4 sm:-right-4 lg:-right-6 bg-white border border-line rounded-2xl p-2.5 sm:p-3 shadow-luxury flex items-center gap-2 sm:gap-3 sm:animate-float-alt z-20">
+                <span class="icon-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 border-emerald-200 shrink-0">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                </span>
+                <div class="text-left min-w-0">
+                  <p class="text-[11px] font-bold text-ink leading-tight truncate">Facture avec IFU</p>
+                  <p class="text-[10px] text-ink-muted leading-tight truncate">Entreprises & ONG</p>
+                </div>
               </div>
             </div>
 
@@ -508,76 +610,79 @@
     </section>
 
     <!-- ================= SECTION 2: REAL MOTION DESIGN VIDEO SHOWCASE (With Real Voiceover & Sound) ================= -->
-    <section class="scroll-mt-24 px-4 pt-20 pb-20 sm:px-5 sm:pt-28 sm:pb-32 lg:pt-36" id="video-tour">
+    <section class="scroll-mt-20 sm:scroll-mt-24 px-3.5 sm:px-5 pt-14 pb-14 sm:pt-24 sm:pb-28 lg:pt-32" id="video-tour">
       <div class="mx-auto w-full max-w-[1240px]">
         
-        <div class="text-center max-w-[620px] mx-auto mb-10 sm:mb-12 reveal">
-          <span class="inline-flex items-center gap-2 rounded-full bg-gold-light/70 border border-gold/25 px-4 py-1 text-[12px] font-semibold tracking-wider uppercase text-gold-deep mb-3 shadow-xs">
+        <div class="text-center max-w-[620px] mx-auto mb-7 sm:mb-12 reveal">
+          <span class="inline-flex items-center gap-2 rounded-full bg-gold-light/70 border border-gold/25 px-3.5 py-1 text-[11px] sm:text-[12px] font-semibold tracking-wider uppercase text-gold-deep mb-3 shadow-xs">
             <i data-lucide="play-circle" class="w-3.5 h-3.5 text-gold-deep"></i>
             <span>Visite & Présentation</span>
           </span>
-          <h2 class="font-urbanist text-[clamp(26px,4vw,48px)] font-semibold text-ink leading-tight">
+          <h2 class="font-urbanist text-[clamp(24px,6vw,48px)] font-semibold text-ink leading-tight">
             Découvrez l'expérience Saphil House.
           </h2>
-          <p class="mt-2 text-sm text-ink-muted">
+          <p class="mt-2 text-[13.5px] sm:text-sm text-ink-muted">
             Visionnez la présentation vidéo en motion design avec voix et son immersif.
           </p>
         </div>
 
-        <div class="rounded-[28px] bg-paper p-2 sm:rounded-[44px] sm:p-3 border border-line shadow-luxury-lg reveal">
+        <div class="rounded-[24px] bg-paper p-1.5 sm:rounded-[44px] sm:p-3 border border-line shadow-luxury-lg reveal">
           
           <!-- Exact 16:9 Wistia/HTML5 Motion Video Container -->
-          <div id="videoContainer" class="relative aspect-video overflow-hidden rounded-[22px] bg-ink sm:rounded-[36px] group select-none">
+          <div id="videoContainer" class="relative aspect-video overflow-hidden rounded-[18px] bg-ink sm:rounded-[36px] group select-none">
             
             <!-- REAL HTML5 VIDEO WITH VOICE & MOTION DESIGN -->
-            <video id="playerVideo" class="w-full h-full object-cover" poster="assets/thumb_3s.jpg" playsinline preload="metadata">
+            <video id="playerVideo" class="w-full h-full object-cover cursor-pointer" poster="assets/thumb_3s.jpg" playsinline webkit-playsinline preload="metadata" onclick="toggleMainVideo()">
               <source src="assets/presentation.mp4" type="video/mp4">
               Votre navigateur ne supporte pas la balise vidéo.
             </video>
 
             <!-- Large Play Button Overlay (fades out when video plays) -->
-            <div id="bigPlayBtnOverlay" class="absolute inset-0 grid place-items-center z-20 cursor-pointer bg-black/30 backdrop-blur-[2px] transition-opacity duration-300" onclick="toggleMainVideo()">
-              <div class="relative flex flex-col items-center gap-3">
-                <span class="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gold/25 animate-ping"></span>
-                <button aria-label="Lancer la vidéo" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white text-ink flex items-center justify-center shadow-2xl hover:scale-110 transition-transform">
-                  <i data-lucide="play" class="w-7 h-7 sm:w-8 sm:h-8 fill-ink ml-1 text-ink"></i>
+            <div id="bigPlayBtnOverlay" class="absolute inset-0 grid place-items-center z-20 cursor-pointer bg-black/35 backdrop-blur-[2px] transition-opacity duration-300 px-4" onclick="toggleMainVideo()">
+              <div class="relative flex flex-col items-center gap-2.5 sm:gap-3">
+                <span class="absolute w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gold/25 animate-ping pointer-events-none"></span>
+                <button type="button" aria-label="Lancer la vidéo" class="relative w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white text-ink flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-transform">
+                  <i data-lucide="play" class="w-6 h-6 sm:w-8 sm:h-8 fill-ink ml-0.5 sm:ml-1 text-ink"></i>
                 </button>
-                <span class="text-white text-xs sm:text-sm font-semibold tracking-wide bg-black/60 px-4 py-1.5 rounded-full border border-white/20 backdrop-blur-md">
-                  Lancer la vidéo de présentation (Son & Voix)
+                <span class="text-white text-[11px] sm:text-sm font-semibold tracking-wide bg-black/65 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-white/20 backdrop-blur-md text-center">
+                  <span class="sm:hidden">Lancer la visite vidéo (Son)</span>
+                  <span class="hidden sm:inline">Lancer la vidéo de présentation (Son & Voix)</span>
                 </span>
               </div>
             </div>
 
-            <!-- Custom Video Controls Bar at Bottom -->
-            <div id="videoControlsBar" class="absolute bottom-0 inset-x-0 p-4 sm:p-6 bg-gradient-to-t from-black/95 via-black/60 to-transparent z-30 flex flex-col gap-2 transition-opacity duration-300">
+            <!-- Custom Video Controls Bar at Bottom (visible once video starts so it never overlaps Play on mobile) -->
+            <div id="videoControlsBar" class="absolute bottom-0 inset-x-0 px-3 pt-6 pb-2.5 sm:p-6 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-30 flex flex-col gap-1.5 sm:gap-2 transition-opacity duration-300 opacity-0 pointer-events-none">
               
-              <!-- Progress Bar Track -->
-              <div class="w-full bg-white/25 h-1.5 rounded-full overflow-hidden cursor-pointer" onclick="seekMainVideo(event)">
-                <div id="videoProgressBar" class="h-full bg-gold w-0 transition-all duration-150"></div>
+              <!-- Progress Bar Track (enlarged touch area) -->
+              <div class="w-full py-2 -my-1 cursor-pointer" onclick="seekMainVideo(event)">
+                <div class="w-full bg-white/30 h-1.5 rounded-full overflow-hidden">
+                  <div id="videoProgressBar" class="h-full bg-gold w-0 transition-all duration-150"></div>
+                </div>
               </div>
 
               <!-- Controls row -->
-              <div class="flex items-center justify-between text-white text-xs pt-1">
-                <div class="flex items-center gap-4">
-                  <button onclick="toggleMainVideo()" class="hover:text-gold-soft transition-colors flex items-center gap-1.5 font-semibold">
+              <div class="flex items-center justify-between text-white text-xs pt-0.5">
+                <div class="flex items-center gap-3 sm:gap-4">
+                  <button type="button" onclick="toggleMainVideo()" class="hover:text-gold-soft transition-colors flex items-center gap-1.5 font-semibold py-1">
                     <i id="playIconControl" data-lucide="play" class="w-4 h-4 fill-current"></i>
                     <span id="playTextControl">Lecture</span>
                   </button>
-                  <span id="videoTimecode" class="text-white/70 font-mono text-[11px]">00:00 / --:--</span>
+                  <span id="videoTimecode" class="text-white/75 font-mono text-[10.5px] sm:text-[11px]">00:00 / --:--</span>
                 </div>
 
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3 sm:gap-4">
                   <!-- Mute/Unmute toggle -->
-                  <button onclick="toggleMuteVideo()" aria-label="Activer ou désactiver le son" title="Activer ou désactiver le son" class="hover:text-gold-soft transition-colors flex items-center gap-1">
+                  <button type="button" onclick="toggleMuteVideo()" aria-label="Activer ou désactiver le son" title="Activer ou désactiver le son" class="hover:text-gold-soft transition-colors p-1.5">
                     <i id="volumeIcon" data-lucide="volume-2" class="w-4 h-4"></i>
                   </button>
                   
-                  <button onclick="openBookingModal('Vidéo de Présentation', 'Gratuit')" class="hidden sm:inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-full text-white text-xs font-semibold backdrop-blur-md transition-colors border border-white/20">
+                  <button type="button" onclick="openBookingModal('Vidéo de Présentation', 'Gratuit')" class="hidden sm:inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-full text-white text-xs font-semibold backdrop-blur-md transition-colors border border-white/20">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#25D366]"></i>
                     <span>Poser une question sur WhatsApp</span>
                   </button>
                   
-                  <button onclick="toggleFullScreenVideo()" class="hover:text-gold-soft transition-colors p-1" title="Plein écran">
+                  <button type="button" onclick="toggleFullScreenVideo()" aria-label="Plein écran" class="hover:text-gold-soft transition-colors p-1.5" title="Plein écran">
                     <i data-lucide="maximize" class="w-4 h-4"></i>
                   </button>
                 </div>
@@ -592,34 +697,49 @@
     </section>
 
     <!-- ================= SECTION 3: LUXURY INTERACTIVE 3D CARD STACK & PROPERTY SHOWCASE ================= -->
-    <section class="scroll-mt-24 px-4 pt-16 pb-20 sm:px-5 sm:pt-24 sm:pb-32 lg:pt-28" id="residences">
+    <section class="scroll-mt-20 sm:scroll-mt-24 px-3.5 sm:px-5 pt-10 pb-14 sm:pt-20 sm:pb-28 lg:pt-24 overflow-x-clip" id="residences">
       <div class="max-w-[1240px] mx-auto">
+
+        <!-- Mobile-only section heading above deck so user immediately understands what they're swiping -->
+        <div class="lg:hidden text-center mb-7 reveal">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-light/70 border border-gold/25 px-3.5 py-1 text-[11px] font-semibold tracking-wider uppercase text-gold-deep mb-2.5 shadow-xs">
+            <i data-lucide="sparkles" class="w-3 h-3 text-gold-deep"></i>
+            <span>Nos Résidences</span>
+          </span>
+          <h2 class="font-urbanist text-[clamp(24px,6.5vw,38px)] leading-[1.1] font-bold text-ink">
+            Glissez pour explorer <span class="title-accent underline decoration-gold/40 decoration-wavy decoration-1">nos logements</span>.
+          </h2>
+        </div>
         
         <!-- Two-column luxury showcase grid matching the reference video -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center">
           
           <!-- LEFT COLUMN: 3D Stacked Card Deck -->
           <div class="lg:col-span-5 flex flex-col items-center">
             
-            <!-- Deck Stage Area -->
-            <div class="relative w-full max-w-[340px] sm:max-w-[370px] h-[480px] sm:h-[530px] perspective-[1200px]" id="deckContainer">
+            <!-- Deck Stage Area (Centered cleanly on mobile with room for subtle stack offset) -->
+            <div class="relative w-[calc(100%-24px)] max-w-[300px] min-[390px]:max-w-[320px] sm:max-w-[370px] h-[395px] min-[390px]:h-[425px] sm:h-[520px] perspective-[1200px]" id="deckContainer">
               
               <!-- Cards will be populated and animated by JavaScript -->
               <div id="deckWrapper" class="relative w-full h-full"></div>
 
             </div>
 
-            <!-- Hint & Navigation below the Deck -->
-            <div class="mt-8 flex items-center justify-between w-full max-w-[340px] sm:max-w-[370px] px-2 text-xs text-ink-muted">
-              <div class="flex items-center gap-2">
-                <span id="deckCounter" class="font-bold text-ink bg-white border border-line px-2.5 py-1 rounded-full shadow-xs">01 / 06</span>
-                <span class="text-ink-muted text-[11px] sm:text-xs">Glisse ou touche une carte</span>
+            <!-- Hint, Dots & Thumb-Friendly Navigation below the Deck -->
+            <div class="mt-7 sm:mt-8 flex items-center justify-between w-full max-w-[320px] sm:max-w-[370px] px-1 text-xs text-ink-muted gap-2">
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="deckCounter" class="font-bold text-ink bg-white border border-line px-2.5 py-1 rounded-full shadow-xs text-[11.5px]">01 / 06</span>
+                <span class="hidden sm:inline text-ink-muted text-xs">Glisse ou touche</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="prevDeckCard()" aria-label="Carte précédente" class="w-8 h-8 rounded-full bg-white hover:bg-ink hover:text-white text-ink border border-line flex items-center justify-center shadow-xs transition-all active:scale-90">
+
+              <!-- Interactive Pagination Dots -->
+              <div id="deckDots" class="flex items-center gap-1.5" aria-label="Sélectionner une résidence"></div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="prevDeckCard()" aria-label="Carte précédente" class="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white hover:bg-ink hover:text-white text-ink border border-line flex items-center justify-center shadow-xs transition-all active:scale-90">
                   <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </button>
-                <button onclick="nextDeckCard()" aria-label="Carte suivante" class="w-8 h-8 rounded-full bg-white hover:bg-ink hover:text-white text-ink border border-line flex items-center justify-center shadow-xs transition-all active:scale-90">
+                <button type="button" onclick="nextDeckCard()" aria-label="Carte suivante" class="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white hover:bg-ink hover:text-white text-ink border border-line flex items-center justify-center shadow-xs transition-all active:scale-90">
                   <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -632,52 +752,52 @@
             
             <div id="propertyDetailsBox" class="transition-all duration-300">
               
-              <!-- Category Pill -->
-              <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-gold-light/70 border border-gold/25 px-3.5 py-1 text-[11px] font-semibold tracking-wider uppercase text-gold-deep shadow-xs">
-                <i data-lucide="sparkles" class="w-3 h-3 text-gold-deep"></i>
-                <span id="detailBadge">RÉSIDENCES DE STANDING</span>
+              <!-- Desktop-only Headline (Mobile shows compact heading above the deck) -->
+              <div class="hidden lg:block">
+                <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-gold-light/70 border border-gold/25 px-3.5 py-1 text-[11px] font-semibold tracking-wider uppercase text-gold-deep shadow-xs">
+                  <i data-lucide="sparkles" class="w-3 h-3 text-gold-deep"></i>
+                  <span id="detailBadge">RÉSIDENCES DE STANDING</span>
+                </div>
+
+                <h2 class="font-urbanist text-[clamp(28px,4vw,46px)] leading-[1.08] font-bold text-ink">
+                  Des résidences qui partagent <span class="title-accent underline decoration-gold/40 decoration-wavy decoration-1" id="detailAccent">vos exigences</span>.
+                </h2>
+
+                <p class="mt-3 text-[15px] sm:text-[16px] text-ink-muted leading-relaxed font-normal" id="detailLead">
+                  Pas besoin de faire de compromis sur le confort ou la sécurité. Ici, l'autonomie en eau et en électricité fait partie de l'expérience dès le premier jour.
+                </p>
               </div>
 
-              <!-- Main Title -->
-              <h2 class="font-urbanist text-[clamp(28px,4vw,46px)] leading-[1.08] font-bold text-ink">
-                Des résidences qui partagent <span class="title-accent underline decoration-gold/40 decoration-wavy decoration-1" id="detailAccent">vos exigences</span>.
-              </h2>
-
-              <!-- Subtitle / Pitch -->
-              <p class="mt-3 text-[15px] sm:text-[16px] text-ink-muted leading-relaxed font-normal" id="detailLead">
-                Pas besoin de faire de compromis sur le confort ou la sécurité. Ici, l'autonomie en eau et en électricité fait partie de l'expérience dès le premier jour.
-              </p>
-
               <!-- Active Property Feature Card Box -->
-              <div class="mt-6 rounded-[28px] bg-white border border-line p-5 sm:p-6 shadow-luxury">
+              <div class="mt-0 lg:mt-6 rounded-[24px] sm:rounded-[28px] bg-white border border-line p-4 sm:p-6 shadow-luxury">
                 
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
-                  <div>
-                    <span class="text-[11px] font-bold tracking-wider uppercase text-gold-deep" id="propDistrict">DASSASGO • SECTEUR 28</span>
-                    <h3 class="font-urbanist text-xl sm:text-2xl font-bold text-ink" id="propTitle">Suite Royale Les Palmiers</h3>
+                <div class="flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-2.5 sm:gap-3 pb-3.5 sm:pb-4 border-b border-line">
+                  <div class="min-w-0">
+                    <span class="text-[10.5px] sm:text-[11px] font-bold tracking-wider uppercase text-gold-deep block" id="propDistrict">DASSASGO • SECTEUR 28</span>
+                    <h3 class="font-urbanist text-lg sm:text-2xl font-bold text-ink leading-snug" id="propTitle">Suite Royale Les Palmiers</h3>
                   </div>
-                  <div class="bg-paper border border-line px-3.5 py-1.5 rounded-2xl flex items-baseline gap-1 shadow-xs">
-                    <span class="font-urbanist font-extrabold text-[18px] sm:text-[20px] text-ink" id="propPrice">45 000 FCFA</span>
-                    <span class="text-xs text-ink-muted" id="propPeriod">/ nuit</span>
+                  <div class="self-start min-[420px]:self-auto bg-paper border border-line px-3 sm:px-3.5 py-1.5 rounded-2xl flex items-baseline gap-1 shadow-xs shrink-0">
+                    <span class="font-urbanist font-extrabold text-[17px] sm:text-[20px] text-ink" id="propPrice">45 000 FCFA</span>
+                    <span class="text-[11px] sm:text-xs text-ink-muted" id="propPeriod">/ nuit</span>
                   </div>
                 </div>
 
-                <p class="mt-3.5 text-[13px] sm:text-[14px] text-ink-muted leading-relaxed" id="propDesc">
+                <p class="mt-3 sm:mt-3.5 text-[13px] sm:text-[14px] text-ink-muted leading-relaxed" id="propDesc">
                   Grand salon contemporain baigné de lumière naturelle, cuisine marbre tout équipée, literie hôtelière haut de gamme et balcon privatif ombragé.
                 </p>
 
-                <!-- Amenities Micro-Chips Grid -->
-                <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="propAmenities">
+                <!-- Amenities Micro-Chips Grid (Compact 2 cols on phones >= 360px) -->
+                <div class="mt-4 sm:mt-5 grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:gap-2.5" id="propAmenities">
                   <!-- Dynamically injected -->
                 </div>
 
                 <!-- Action CTAs -->
-                <div class="mt-6 pt-5 border-t border-line flex flex-col sm:flex-row items-center gap-3">
-                  <button id="bookCurrentPropBtn" onclick="bookActiveDeckCard()" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 bg-ink hover:bg-stone-800 text-white font-medium px-6 py-3.5 rounded-full text-[13px] shadow-sm hover:shadow-lg active:scale-95 transition-all">
+                <div class="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-line flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
+                  <button id="bookCurrentPropBtn" onclick="bookActiveDeckCard()" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 bg-ink hover:bg-stone-800 text-white font-medium px-6 py-3.5 rounded-full text-[13.5px] shadow-sm hover:shadow-lg active:scale-[0.98] transition-all">
                     <span>Réserver ce logement</span>
                     <i data-lucide="arrow-right" class="w-4 h-4 text-gold-soft"></i>
                   </button>
-                  <a id="whatsappCurrentPropBtn" href="https://wa.me/22676997687" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-semibold px-5 py-3.5 rounded-full text-[13px] border border-[#25D366]/30 transition-all" rel="noopener noreferrer">
+                  <a id="whatsappCurrentPropBtn" href="https://wa.me/22676997687" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-semibold px-5 py-3.5 rounded-full text-[13.5px] border border-[#25D366]/30 active:scale-[0.98] transition-all" rel="noopener noreferrer">
                     <i data-lucide="message-circle" class="w-4 h-4 text-[#25D366]"></i>
                     <span>Échanger sur WhatsApp</span>
                   </a>
@@ -695,50 +815,50 @@
     </section>
 
     <!-- ================= SECTION 4 & 5: COMPARATIVE BENTO ================= -->
-    <section class="scroll-mt-24 px-4 py-20 sm:px-5 sm:py-28 bg-white border-y border-line" id="decouvrir">
+    <section class="scroll-mt-20 sm:scroll-mt-24 px-3.5 py-14 sm:px-5 sm:py-24 bg-white border-y border-line" id="decouvrir">
       <div class="mx-auto max-w-[1240px]">
         
-        <div class="mx-auto max-w-[680px] text-center mb-16 reveal">
-          <span class="inline-block text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-3">
+        <div class="mx-auto max-w-[680px] text-center mb-10 sm:mb-16 reveal">
+          <span class="inline-block text-[11.5px] sm:text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2.5">
             Pourquoi Choisir Saphil House
           </span>
-          <h2 class="font-urbanist text-[clamp(28px,4.5vw,52px)] leading-[1.08] font-semibold text-ink">
+          <h2 class="font-urbanist text-[clamp(24px,6vw,52px)] leading-[1.1] font-semibold text-ink">
             Un service immobilier fiable à Ouagadougou.
           </h2>
-          <p class="mt-4 text-[16px] text-ink-muted leading-relaxed">
+          <p class="mt-3 sm:mt-4 text-[14.5px] sm:text-[16px] text-ink-muted leading-relaxed">
             Pour les voyageurs d'affaires, les familles de la diaspora ou les résidents de longue durée, nous apportons des réponses concrètes aux contraintes quotidiennes du logement.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8 max-w-5xl mx-auto">
           
           <!-- Column A -->
-          <div class="rounded-[28px] bg-paper p-8 sm:p-10 border border-line reveal">
-            <span class="inline-block px-3 py-1 rounded-full bg-stone-200 text-stone-700 text-[11px] font-bold uppercase tracking-wider mb-6">
+          <div class="rounded-[24px] sm:rounded-[28px] bg-paper p-6 sm:p-10 border border-line reveal">
+            <span class="inline-block px-3 py-1 rounded-full bg-stone-200 text-stone-700 text-[11px] font-bold uppercase tracking-wider mb-4 sm:mb-6">
               Pratiques habituelles
             </span>
-            <h3 class="font-urbanist text-2xl font-bold text-ink mb-6">Les déconvenues fréquentes</h3>
+            <h3 class="font-urbanist text-xl sm:text-2xl font-bold text-ink mb-5 sm:mb-6">Les déconvenues fréquentes</h3>
             
-            <ul class="space-y-4 text-[14px] text-stone-700">
-              <li class="flex items-start gap-3.5">
+            <ul class="space-y-3.5 sm:space-y-4 text-[13.5px] sm:text-[14px] text-stone-700">
+              <li class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.5]"></i>
                 </div>
                 <span><strong>Coupures d'électricité :</strong> Pannes régulières sans groupe de secours ou sans carburant.</span>
               </li>
-              <li class="flex items-start gap-3.5">
+              <li class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.5]"></i>
                 </div>
                 <span><strong>Manque d'eau :</strong> Baisse de pression ou coupures complètes au robinet pendant plusieurs jours.</span>
               </li>
-              <li class="flex items-start gap-3.5">
+              <li class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.5]"></i>
                 </div>
                 <span><strong>Photos non conformes :</strong> Logement dégradé ou matériel défectueux lors de l'arrivée.</span>
               </li>
-              <li class="flex items-start gap-3.5">
+              <li class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.5]"></i>
                 </div>
@@ -748,32 +868,32 @@
           </div>
 
           <!-- Column B -->
-          <div class="rounded-[28px] bg-ink text-white p-8 sm:p-10 border border-stone-800 shadow-xl relative overflow-hidden reveal">
-            <span class="inline-block px-3 py-1 rounded-full bg-gold/20 text-gold-soft border border-gold/30 text-[11px] font-bold uppercase tracking-wider mb-6">
+          <div class="rounded-[24px] sm:rounded-[28px] bg-ink text-white p-6 sm:p-10 border border-stone-800 shadow-xl relative overflow-hidden reveal">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold/20 text-gold-soft border border-gold/30 text-[11px] font-bold uppercase tracking-wider mb-4 sm:mb-6">
               Engagement Saphil House
             </span>
-            <h3 class="font-urbanist text-2xl font-bold text-white mb-6">Nos garanties contractuelles</h3>
+            <h3 class="font-urbanist text-xl sm:text-2xl font-bold text-white mb-5 sm:mb-6">Nos garanties contractuelles</h3>
             
-            <ul class="space-y-4 text-[14px] text-stone-200">
-              <li class="flex items-start gap-3.5">
+            <ul class="space-y-3.5 sm:space-y-4 text-[13.5px] sm:text-[14px] text-stone-200">
+              <li class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
                 </div>
                 <span><strong>Groupe électrogène de relais :</strong> Démarrage automatique pour maintenir climatisation, réfrigérateur et Wi-Fi.</span>
               </li>
-              <li class="flex items-start gap-3.5">
+              <li class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
                 </div>
                 <span><strong>Forage autonome & surpresseur :</strong> Approvisionnement continu en eau sous pression stable.</span>
               </li>
-              <li class="flex items-start gap-3.5">
+              <li class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
                 </div>
                 <span><strong>Fidélité 100% des photos :</strong> Ce que vous visualisez est exactement ce qui vous est livré.</span>
               </li>
-              <li class="flex items-start gap-3.5">
+              <li class="flex items-start gap-3">
                 <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
                 </div>
@@ -781,9 +901,9 @@
               </li>
             </ul>
 
-            <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between">
+            <div class="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
               <span class="text-[12px] text-white/60">Contrôle avant chaque entrée</span>
-              <button onclick="openBookingModal()" class="text-[12px] font-bold text-gold-soft hover:text-white transition-colors flex items-center gap-1">
+              <button onclick="openBookingModal()" class="text-[12.5px] font-bold text-gold-soft hover:text-white transition-colors flex items-center gap-1 py-1">
                 <span>Vérifier les disponibilités</span>
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
               </button>
@@ -796,92 +916,92 @@
     </section>
 
     <!-- ================= SECTION 6: PILLARS WITH STYLIZED ICONS ================= -->
-    <section class="scroll-mt-24 px-4 py-20 sm:px-5 sm:py-28" id="autonomie">
+    <section class="scroll-mt-20 sm:scroll-mt-24 px-3.5 py-14 sm:px-5 sm:py-24" id="autonomie">
       <div class="max-w-[1240px] mx-auto">
         
-        <div class="max-w-[640px] mb-14 reveal">
-          <span class="inline-block text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
+        <div class="max-w-[640px] mb-8 sm:mb-14 text-center sm:text-left reveal">
+          <span class="inline-block text-[11.5px] sm:text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
             Standards & Équipements
           </span>
-          <h2 class="font-urbanist text-[clamp(26px,4vw,48px)] font-semibold text-ink leading-tight">
+          <h2 class="font-urbanist text-[clamp(24px,6vw,48px)] font-semibold text-ink leading-tight">
             Les quatre piliers de nos logements.
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           
-          <div class="bg-white rounded-[26px] p-7 border border-line shadow-sm hover:shadow-lg transition-all flex flex-col justify-between tilt-card reveal">
+          <div class="bg-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 border border-line shadow-sm hover:shadow-lg transition-all flex flex-col justify-between tilt-card reveal">
             <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="font-urbanist text-2xl font-bold text-gold-deep">01</span>
-                <span class="icon-badge w-11 h-11 rounded-2xl">
+              <div class="flex items-center justify-between mb-3.5 sm:mb-4">
+                <span class="font-urbanist text-xl sm:text-2xl font-bold text-gold-deep">01</span>
+                <span class="icon-badge w-10 h-10 sm:w-11 sm:h-11 rounded-2xl">
                   <i data-lucide="wind" class="w-5 h-5 text-gold-deep"></i>
                 </span>
               </div>
-              <h3 class="font-bold text-lg text-ink mb-2">Climatisation & Confort</h3>
+              <h3 class="font-bold text-[17px] sm:text-lg text-ink mb-1.5 sm:mb-2">Climatisation & Confort</h3>
               <p class="text-[13px] text-ink-muted leading-relaxed">
                 Appareils récents, silencieux et entretenus dans les chambres et le séjour pour garantir une température agréable en toute saison.
               </p>
             </div>
-            <div class="mt-6 pt-4 border-t border-line text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
-              <i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i>
+            <div class="mt-4 sm:mt-6 pt-3.5 sm:pt-4 border-t border-line text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep shrink-0"></i>
               <span>Entretien régulier certifié</span>
             </div>
           </div>
 
-          <div class="bg-white rounded-[26px] p-7 border border-line shadow-sm hover:shadow-lg transition-all flex flex-col justify-between tilt-card reveal">
+          <div class="bg-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 border border-line shadow-sm hover:shadow-lg transition-all flex flex-col justify-between tilt-card reveal">
             <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="font-urbanist text-2xl font-bold text-gold-deep">02</span>
-                <span class="icon-badge w-11 h-11 rounded-2xl">
+              <div class="flex items-center justify-between mb-3.5 sm:mb-4">
+                <span class="font-urbanist text-xl sm:text-2xl font-bold text-gold-deep">02</span>
+                <span class="icon-badge w-10 h-10 sm:w-11 sm:h-11 rounded-2xl">
                   <i data-lucide="zap" class="w-5 h-5 text-gold-deep"></i>
                 </span>
               </div>
-              <h3 class="font-bold text-lg text-ink mb-2">Continuité de Service</h3>
+              <h3 class="font-bold text-[17px] sm:text-lg text-ink mb-1.5 sm:mb-2">Continuité de Service</h3>
               <p class="text-[13px] text-ink-muted leading-relaxed">
                 Relais automatique en cas de délestage réseau et bâche à eau avec surpresseur pour assurer un débit constant au robinet.
               </p>
             </div>
-            <div class="mt-6 pt-4 border-t border-line text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
-              <i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i>
+            <div class="mt-4 sm:mt-6 pt-3.5 sm:pt-4 border-t border-line text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep shrink-0"></i>
               <span>Autonomie permanente 24/7</span>
             </div>
           </div>
 
-          <div class="bg-white rounded-[26px] p-7 border border-line shadow-sm hover:shadow-lg transition-all flex flex-col justify-between tilt-card reveal">
+          <div class="bg-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 border border-line shadow-sm hover:shadow-lg transition-all flex flex-col justify-between tilt-card reveal">
             <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="font-urbanist text-2xl font-bold text-gold-deep">03</span>
-                <span class="icon-badge w-11 h-11 rounded-2xl">
+              <div class="flex items-center justify-between mb-3.5 sm:mb-4">
+                <span class="font-urbanist text-xl sm:text-2xl font-bold text-gold-deep">03</span>
+                <span class="icon-badge w-10 h-10 sm:w-11 sm:h-11 rounded-2xl">
                   <i data-lucide="wifi" class="w-5 h-5 text-gold-deep"></i>
                 </span>
               </div>
-              <h3 class="font-bold text-lg text-ink mb-2">Wi-Fi Fibre Optique</h3>
+              <h3 class="font-bold text-[17px] sm:text-lg text-ink mb-1.5 sm:mb-2">Wi-Fi Fibre Optique</h3>
               <p class="text-[13px] text-ink-muted leading-relaxed">
                 Connexion Internet très haut débit illimitée, adaptée aux visioconférences, au télétravail exigeant et au streaming.
               </p>
             </div>
-            <div class="mt-6 pt-4 border-t border-line text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
-              <i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i>
+            <div class="mt-4 sm:mt-6 pt-3.5 sm:pt-4 border-t border-line text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep shrink-0"></i>
               <span>Débit stable et garanti</span>
             </div>
           </div>
 
-          <div class="bg-white rounded-[26px] p-7 border border-line shadow-sm hover:shadow-lg transition-all flex flex-col justify-between tilt-card reveal">
+          <div class="bg-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 border border-line shadow-sm hover:shadow-lg transition-all flex flex-col justify-between tilt-card reveal">
             <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="font-urbanist text-2xl font-bold text-gold-deep">04</span>
-                <span class="icon-badge w-11 h-11 rounded-2xl">
+              <div class="flex items-center justify-between mb-3.5 sm:mb-4">
+                <span class="font-urbanist text-xl sm:text-2xl font-bold text-gold-deep">04</span>
+                <span class="icon-badge w-10 h-10 sm:w-11 sm:h-11 rounded-2xl">
                   <i data-lucide="shield" class="w-5 h-5 text-gold-deep"></i>
                 </span>
               </div>
-              <h3 class="font-bold text-lg text-ink mb-2">Sécurité & Gardiennage</h3>
+              <h3 class="font-bold text-[17px] sm:text-lg text-ink mb-1.5 sm:mb-2">Sécurité & Gardiennage</h3>
               <p class="text-[13px] text-ink-muted leading-relaxed">
                 Présence physique 24h/24, cour fermée avec portail sécurisé et contrôle des accès à l'entrée de la concession.
               </p>
             </div>
-            <div class="mt-6 pt-4 border-t border-line text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
-              <i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i>
+            <div class="mt-4 sm:mt-6 pt-3.5 sm:pt-4 border-t border-line text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep shrink-0"></i>
               <span>Accès contrôlé en permanence</span>
             </div>
           </div>
@@ -892,75 +1012,75 @@
     </section>
 
     <!-- ================= SECTION 7: DETAILED SIGNATURE RESIDENCE ================= -->
-    <section class="px-4 py-16 sm:px-5 sm:py-24 bg-paper border-t border-line">
+    <section class="px-3.5 py-12 sm:px-5 sm:py-24 bg-paper border-t border-line">
       <div class="max-w-[1240px] mx-auto">
         
-        <div class="bg-white rounded-[32px] p-6 sm:p-10 border border-line shadow-luxury-lg reveal">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="bg-white rounded-[26px] sm:rounded-[32px] p-4 sm:p-10 border border-line shadow-luxury-lg reveal">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             
             <div class="lg:col-span-6">
-              <div class="relative rounded-[24px] overflow-hidden aspect-[4/3] bg-stone-100 group">
+              <div class="relative rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[4/3] bg-stone-100 group">
                 <img src="assets/apartment_dassasgo.jpg" alt="Salon appartement Dassasgo" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div class="absolute bottom-3 left-3 bg-ink/85 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-xl border border-white/10">
+                <div class="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 bg-ink/85 backdrop-blur-md text-white text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-xl border border-white/10">
                   Photo réelle du salon — Dassasgo
                 </div>
               </div>
             </div>
 
-            <div class="lg:col-span-6 space-y-5">
+            <div class="lg:col-span-6 space-y-4 sm:space-y-5">
               <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-gold-deep">Résidence Recommandée</span>
-                <h3 class="font-urbanist text-2xl sm:text-3xl font-bold text-ink mt-1">Appartement Meublé VIP — Dassasgo</h3>
-                <p class="text-sm text-ink-muted mt-2 leading-relaxed">
+                <h3 class="font-urbanist text-xl sm:text-3xl font-bold text-ink mt-1 leading-snug">Appartement Meublé VIP — Dassasgo</h3>
+                <p class="text-[13.5px] sm:text-sm text-ink-muted mt-2 leading-relaxed">
                   Situé dans un secteur calme et accessible à Dassasgo, cet appartement dispose d'un espace de vie agencé pour un séjour professionnel ou de détente.
                 </p>
               </div>
 
-              <div class="grid grid-cols-2 gap-3 text-xs text-ink font-medium">
-                <div class="p-3.5 bg-blush border border-line rounded-2xl flex items-center gap-3">
-                  <span class="icon-badge w-9 h-9 rounded-xl shrink-0">
+              <div class="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5 sm:gap-3 text-xs text-ink font-medium">
+                <div class="p-3 sm:p-3.5 bg-blush border border-line rounded-2xl flex items-center gap-2.5 sm:gap-3">
+                  <span class="icon-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0">
                     <i data-lucide="tv" class="w-4 h-4 text-gold-deep"></i>
                   </span>
-                  <div>
+                  <div class="min-w-0">
                     <span class="text-ink-muted block text-[10px]">Espace Séjour</span>
-                    <p class="font-bold mt-0.5">Salon moderne & Smart TV</p>
+                    <p class="font-bold mt-0.5 leading-snug">Salon moderne & Smart TV</p>
                   </div>
                 </div>
-                <div class="p-3.5 bg-blush border border-line rounded-2xl flex items-center gap-3">
-                  <span class="icon-badge w-9 h-9 rounded-xl shrink-0">
+                <div class="p-3 sm:p-3.5 bg-blush border border-line rounded-2xl flex items-center gap-2.5 sm:gap-3">
+                  <span class="icon-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0">
                     <i data-lucide="utensils" class="w-4 h-4 text-gold-deep"></i>
                   </span>
-                  <div>
+                  <div class="min-w-0">
                     <span class="text-ink-muted block text-[10px]">Cuisine</span>
-                    <p class="font-bold mt-0.5">Équipée complète</p>
+                    <p class="font-bold mt-0.5 leading-snug">Équipée complète</p>
                   </div>
                 </div>
-                <div class="p-3.5 bg-blush border border-line rounded-2xl flex items-center gap-3">
-                  <span class="icon-badge w-9 h-9 rounded-xl shrink-0">
+                <div class="p-3 sm:p-3.5 bg-blush border border-line rounded-2xl flex items-center gap-2.5 sm:gap-3">
+                  <span class="icon-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0">
                     <i data-lucide="bed-double" class="w-4 h-4 text-gold-deep"></i>
                   </span>
-                  <div>
+                  <div class="min-w-0">
                     <span class="text-ink-muted block text-[10px]">Chambre</span>
-                    <p class="font-bold mt-0.5">Literie soignée & Rangement</p>
+                    <p class="font-bold mt-0.5 leading-snug">Literie soignée & Rangement</p>
                   </div>
                 </div>
-                <div class="p-3.5 bg-blush border border-line rounded-2xl flex items-center gap-3">
-                  <span class="icon-badge w-9 h-9 rounded-xl shrink-0">
+                <div class="p-3 sm:p-3.5 bg-blush border border-line rounded-2xl flex items-center gap-2.5 sm:gap-3">
+                  <span class="icon-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0">
                     <i data-lucide="car" class="w-4 h-4 text-gold-deep"></i>
                   </span>
-                  <div>
+                  <div class="min-w-0">
                     <span class="text-ink-muted block text-[10px]">Stationnement</span>
-                    <p class="font-bold mt-0.5">Parking fermé surveillé</p>
+                    <p class="font-bold mt-0.5 leading-snug">Parking fermé surveillé</p>
                   </div>
                 </div>
               </div>
 
-              <div class="pt-4 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="pt-4 border-t border-line flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 sm:gap-4">
                 <div>
-                  <span class="text-2xl font-bold text-ink">45 000 FCFA</span>
-                  <span class="text-xs text-ink-muted">/ nuitée (toutes charges incluses)</span>
+                  <span class="text-xl sm:text-2xl font-bold text-ink">45 000 FCFA</span>
+                  <span class="text-xs text-ink-muted block sm:inline">/ nuitée (toutes charges incluses)</span>
                 </div>
-                <button onclick="openBookingModal('Appartement VIP Dassasgo', '45 000 FCFA')" class="inline-flex items-center gap-2 bg-ink text-white font-semibold text-xs px-5 py-3 rounded-full hover:bg-stone-800 transition-all shadow active:scale-95">
+                <button onclick="openBookingModal('Appartement VIP Dassasgo', '45 000 FCFA')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-ink text-white font-semibold text-[13px] sm:text-xs px-5 py-3.5 sm:py-3 rounded-full hover:bg-stone-800 transition-all shadow active:scale-[0.98]">
                   <i data-lucide="calendar" class="w-4 h-4 text-gold-soft"></i>
                   <span>Réserver cet appartement</span>
                 </button>
@@ -975,70 +1095,70 @@
     </section>
 
     <!-- ================= SECTION 8: COMMENT ÇA MARCHE ================= -->
-    <section class="scroll-mt-24 px-4 py-20 sm:px-5 sm:py-28" id="comment-ca-marche">
+    <section class="scroll-mt-20 sm:scroll-mt-24 px-3.5 py-14 sm:px-5 sm:py-24" id="comment-ca-marche">
       <div class="max-w-[1240px] mx-auto">
         
-        <div class="text-center max-w-[600px] mx-auto mb-16 reveal">
-          <span class="inline-block text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
+        <div class="text-center max-w-[600px] mx-auto mb-9 sm:mb-16 reveal">
+          <span class="inline-block text-[11.5px] sm:text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
             Procédure de Réservation
           </span>
-          <h2 class="font-urbanist text-[clamp(28px,4.5vw,52px)] font-semibold text-ink leading-tight">
+          <h2 class="font-urbanist text-[clamp(24px,6vw,52px)] font-semibold text-ink leading-tight">
             Comment se déroule votre réservation.
           </h2>
-          <p class="mt-3 text-sm sm:text-base text-ink-muted">
+          <p class="mt-2.5 sm:mt-3 text-[13.5px] sm:text-base text-ink-muted">
             Un processus simple pour bloquer vos dates sans formalités inutiles.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           
-          <div class="bg-white rounded-[26px] p-6 border border-line shadow-sm space-y-3 tilt-card reveal">
+          <div class="bg-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-6 border border-line shadow-sm space-y-2.5 sm:space-y-3 tilt-card reveal">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-gold-deep bg-gold-light px-2.5 py-1 rounded-full">Étape 1</span>
               <span class="icon-badge w-8 h-8 rounded-xl">
                 <i data-lucide="search" class="w-4 h-4 text-gold-deep"></i>
               </span>
             </div>
-            <h4 class="font-bold text-[16px] text-ink">Sélectionnez votre logement</h4>
+            <h4 class="font-bold text-[15.5px] sm:text-[16px] text-ink">Sélectionnez votre logement</h4>
             <p class="text-[13px] text-ink-muted leading-relaxed">
               Consultez nos photos et caractéristiques à Dassasgo ou Ouaga 2000 selon vos besoins et dates.
             </p>
           </div>
 
-          <div class="bg-white rounded-[26px] p-6 border border-line shadow-sm space-y-3 tilt-card reveal">
+          <div class="bg-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-6 border border-line shadow-sm space-y-2.5 sm:space-y-3 tilt-card reveal">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-gold-deep bg-gold-light px-2.5 py-1 rounded-full">Étape 2</span>
               <span class="icon-badge w-8 h-8 rounded-xl">
                 <i data-lucide="message-square" class="w-4 h-4 text-gold-deep"></i>
               </span>
             </div>
-            <h4 class="font-bold text-[16px] text-ink">Confirmation de disponibilité</h4>
+            <h4 class="font-bold text-[15.5px] sm:text-[16px] text-ink">Confirmation de disponibilité</h4>
             <p class="text-[13px] text-ink-muted leading-relaxed">
               Contactez-nous par téléphone ou WhatsApp pour bloquer immédiatement vos dates et convenir d'une visite.
             </p>
           </div>
 
-          <div class="bg-white rounded-[26px] p-6 border border-line shadow-sm space-y-3 tilt-card reveal">
+          <div class="bg-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-6 border border-line shadow-sm space-y-2.5 sm:space-y-3 tilt-card reveal">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-gold-deep bg-gold-light px-2.5 py-1 rounded-full">Étape 3</span>
               <span class="icon-badge w-8 h-8 rounded-xl">
                 <i data-lucide="credit-card" class="w-4 h-4 text-gold-deep"></i>
               </span>
             </div>
-            <h4 class="font-bold text-[16px] text-ink">Paiement & Facture</h4>
+            <h4 class="font-bold text-[15.5px] sm:text-[16px] text-ink">Paiement & Facture</h4>
             <p class="text-[13px] text-ink-muted leading-relaxed">
               Règlement sécurisé (Orange Money, Moov Money, virement bancaire ou espèces) contre reçu et contrat officiel.
             </p>
           </div>
 
-          <div class="bg-white rounded-[26px] p-6 border border-line shadow-sm space-y-3 tilt-card reveal">
+          <div class="bg-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-6 border border-line shadow-sm space-y-2.5 sm:space-y-3 tilt-card reveal">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-gold-deep bg-gold-light px-2.5 py-1 rounded-full">Étape 4</span>
               <span class="icon-badge w-8 h-8 rounded-xl">
                 <i data-lucide="key" class="w-4 h-4 text-gold-deep"></i>
               </span>
             </div>
-            <h4 class="font-bold text-[16px] text-ink">Remise des clés & Installation</h4>
+            <h4 class="font-bold text-[15.5px] sm:text-[16px] text-ink">Remise des clés & Installation</h4>
             <p class="text-[13px] text-ink-muted leading-relaxed">
               Accueil par notre équipe sur place, visite des lieux et remise des clés. Assistance disponible pendant tout le séjour.
             </p>
@@ -1050,8 +1170,8 @@
     </section>
 
     <!-- ================= SECTION 9: DARK MANIFESTO WITH ARCHES ================= -->
-    <section class="px-3 sm:px-5 my-10">
-      <div class="relative mx-auto max-w-[1240px] overflow-hidden rounded-[32px] bg-ink px-6 py-16 text-white sm:rounded-[40px] sm:px-10 sm:py-24 shadow-2xl">
+    <section class="px-3 sm:px-5 my-6 sm:my-10">
+      <div class="relative mx-auto max-w-[1240px] overflow-hidden rounded-[26px] bg-ink px-5 py-12 text-white sm:rounded-[40px] sm:px-10 sm:py-24 shadow-2xl">
         
         <div class="mx-auto grid max-w-[1100px] items-center gap-10 lg:grid-cols-[1fr_1.6fr_1fr]">
           
@@ -1064,18 +1184,18 @@
           </div>
 
           <div class="order-1 text-center reveal">
-            <span class="inline-block text-[12px] font-semibold uppercase tracking-[0.18em] text-gold-soft mb-3">
+            <span class="inline-block text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.18em] text-gold-soft mb-2.5 sm:mb-3">
               Engagement de Qualité
             </span>
-            <h2 class="font-urbanist text-[clamp(26px,3.8vw,48px)] font-medium leading-[1.1] text-white">
+            <h2 class="font-urbanist text-[clamp(24px,6vw,48px)] font-medium leading-[1.12] text-white">
               Votre confort au quotidien à Ouagadougou.
             </h2>
-            <p class="mx-auto mt-4 max-w-[460px] text-[15px] leading-relaxed text-white/70">
+            <p class="mx-auto mt-3.5 sm:mt-4 max-w-[460px] text-[14px] sm:text-[15px] leading-relaxed text-white/75">
               Que vous veniez pour une mission de deux semaines ou pour vous installer plusieurs mois, Saphil House veille à chaque détail pratique de votre logement.
             </p>
-            <div class="mt-8 flex justify-center gap-4">
-              <a href="https://wa.me/22676997687" target="_blank" class="inline-flex items-center gap-2 bg-gold hover:bg-gold-deep text-ink font-bold px-6 py-3 rounded-full text-xs transition-colors shadow-lg active:scale-95" rel="noopener noreferrer">
-                <i data-lucide="phone" class="w-4 h-4"></i>
+            <div class="mt-7 sm:mt-8 flex justify-center">
+              <a href="https://wa.me/22676997687" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-deep text-ink font-bold px-6 py-3.5 rounded-full text-[13px] sm:text-xs transition-colors shadow-lg active:scale-[0.98]" rel="noopener noreferrer">
+                <i data-lucide="phone" class="w-4 h-4 shrink-0"></i>
                 <span>Contacter l'équipe (+226 76 99 76 87)</span>
               </a>
             </div>
@@ -1095,65 +1215,65 @@
     </section>
 
     <!-- ================= SECTION 10: TARIFS & FORMULES ================= -->
-    <section class="scroll-mt-24 px-4 py-20 sm:px-5 sm:py-28 bg-white border-y border-line" id="tarifs">
+    <section class="scroll-mt-20 sm:scroll-mt-24 px-3.5 py-14 sm:px-5 sm:py-24 bg-white border-y border-line" id="tarifs">
       <div class="max-w-[1240px] mx-auto">
         
-        <div class="text-center max-w-[620px] mx-auto mb-16 reveal">
-          <span class="inline-block text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
+        <div class="text-center max-w-[620px] mx-auto mb-9 sm:mb-16 reveal">
+          <span class="inline-block text-[11.5px] sm:text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
             Tarifs Transparents
           </span>
-          <h2 class="font-urbanist text-[clamp(28px,4.5vw,52px)] font-semibold text-ink leading-tight">
+          <h2 class="font-urbanist text-[clamp(24px,6vw,52px)] font-semibold text-ink leading-tight">
             Des formules adaptées à votre durée.
           </h2>
-          <p class="mt-3 text-sm sm:text-base text-ink-muted">
+          <p class="mt-2.5 sm:mt-3 text-[13.5px] sm:text-base text-ink-muted">
             Charges incluses : électricité secourue, approvisionnement en eau, Wi-Fi fibre et gardiennage.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto items-stretch">
           
           <!-- Plan 1 -->
-          <div class="bg-paper rounded-[28px] p-7 border border-line flex flex-col justify-between tilt-card reveal">
-            <div class="space-y-4">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted bg-stone-200/80 px-2.5 py-1 rounded-full">
+          <div class="bg-paper rounded-[24px] sm:rounded-[28px] p-6 sm:p-7 border border-line flex flex-col justify-between tilt-card reveal">
+            <div class="space-y-3.5 sm:space-y-4">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-ink-muted bg-stone-200/80 px-2.5 py-1 rounded-full">
                 Court Séjour
               </span>
               <h3 class="font-bold text-xl text-ink">Nuitée Standard</h3>
-              <p class="text-xs text-ink-muted">Pour missions courtes, transits et déplacements professionnels.</p>
+              <p class="text-[12.5px] sm:text-xs text-ink-muted">Pour missions courtes, transits et déplacements professionnels.</p>
               
               <div class="pt-3 border-t border-line">
                 <span class="text-3xl font-bold text-ink">45 000</span>
                 <span class="text-xs text-ink-muted">FCFA / nuitée</span>
               </div>
 
-              <ul class="space-y-2.5 pt-2 text-xs text-stone-700">
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Appartement Dassasgo meublé complet</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Climatisation & Smart TV</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Groupe électrogène de relais</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Connexion Wi-Fi fibre optique</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Gardiennage 24h/24</li>
+              <ul class="space-y-2.5 pt-2 text-[13px] sm:text-xs text-stone-700">
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Appartement Dassasgo meublé complet</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Climatisation & Smart TV</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Groupe électrogène de relais</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Connexion Wi-Fi fibre optique</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Gardiennage 24h/24</span></li>
               </ul>
             </div>
 
             <div class="pt-6">
-              <button onclick="openBookingModal('Nuitée Standard', '45 000 FCFA')" class="w-full py-2.5 rounded-full border border-line font-bold text-xs text-ink hover:bg-white transition-colors">
+              <button onclick="openBookingModal('Nuitée Standard', '45 000 FCFA')" class="w-full py-3 sm:py-2.5 rounded-full border border-stone-300 bg-white/70 font-bold text-[13px] sm:text-xs text-ink hover:bg-white active:scale-[0.98] transition-all">
                 Sélectionner la nuitée
               </button>
             </div>
           </div>
 
           <!-- Plan 2 -->
-          <div class="bg-ink text-white rounded-[28px] p-7 border-2 border-gold flex flex-col justify-between shadow-2xl relative tilt-card reveal transform md:-translate-y-2">
+          <div class="bg-ink text-white rounded-[24px] sm:rounded-[28px] p-6 sm:p-7 border-2 border-gold flex flex-col justify-between shadow-2xl relative overflow-hidden tilt-card reveal transform md:-translate-y-2">
             <div class="absolute top-0 right-0 bg-gold text-ink text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-bl-xl">
               Remise -15%
             </div>
 
-            <div class="space-y-4">
+            <div class="space-y-3.5 sm:space-y-4">
               <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-gold-soft bg-white/10 px-2.5 py-1 rounded-full border border-white/20">
                 Séjour 7 Jours
               </span>
               <h3 class="font-bold text-xl text-white">Semaine Affaires</h3>
-              <p class="text-xs text-white/70">Recommandé pour missions professionnelles et consultants.</p>
+              <p class="text-[12.5px] sm:text-xs text-white/70">Recommandé pour missions professionnelles et consultants.</p>
               
               <div class="pt-3 border-t border-white/10">
                 <span class="text-3xl font-bold text-gold-soft">270 000</span>
@@ -1161,47 +1281,47 @@
                 <span class="block text-[11px] text-white/50 line-through">315 000 FCFA tarif de base</span>
               </div>
 
-              <ul class="space-y-2.5 pt-2 text-xs text-stone-200">
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-soft"></i> Tous les services de la formule Nuitée</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-soft"></i> Ménage et renouvellement du linge</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-soft"></i> Facture normalisée pour votre société</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-soft"></i> Priorité sur la prolongation de séjour</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-soft"></i> Assistance conciergerie directe</li>
+              <ul class="space-y-2.5 pt-2 text-[13px] sm:text-xs text-stone-200">
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-soft shrink-0 mt-0.5"></i><span>Tous les services de la formule Nuitée</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-soft shrink-0 mt-0.5"></i><span>Ménage et renouvellement du linge</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-soft shrink-0 mt-0.5"></i><span>Facture normalisée pour votre société</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-soft shrink-0 mt-0.5"></i><span>Priorité sur la prolongation de séjour</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-soft shrink-0 mt-0.5"></i><span>Assistance conciergerie directe</span></li>
               </ul>
             </div>
 
             <div class="pt-6">
-              <button onclick="openBookingModal('Semaine Affaires', '270 000 FCFA')" class="w-full py-2.5 rounded-full bg-gold hover:bg-gold-deep text-ink font-bold text-xs transition-colors shadow">
+              <button onclick="openBookingModal('Semaine Affaires', '270 000 FCFA')" class="w-full py-3 sm:py-2.5 rounded-full bg-gold hover:bg-gold-deep text-ink font-bold text-[13px] sm:text-xs active:scale-[0.98] transition-all shadow">
                 Réserver la semaine
               </button>
             </div>
           </div>
 
           <!-- Plan 3 -->
-          <div class="bg-paper rounded-[28px] p-7 border border-line flex flex-col justify-between tilt-card reveal">
-            <div class="space-y-4">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted bg-stone-200/80 px-2.5 py-1 rounded-full">
+          <div class="bg-paper rounded-[24px] sm:rounded-[28px] p-6 sm:p-7 border border-line flex flex-col justify-between tilt-card reveal">
+            <div class="space-y-3.5 sm:space-y-4">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-ink-muted bg-stone-200/80 px-2.5 py-1 rounded-full">
                 Long Séjour & Gestion
               </span>
               <h3 class="font-bold text-xl text-ink">Bail Mensuel</h3>
-              <p class="text-xs text-ink-muted">Pour expatriés, diplomates ou propriétaires confiant leur bien.</p>
+              <p class="text-[12.5px] sm:text-xs text-ink-muted">Pour expatriés, diplomates ou propriétaires confiant leur bien.</p>
               
               <div class="pt-3 border-t border-line">
                 <span class="text-3xl font-bold text-ink">Sur Devis</span>
                 <span class="text-xs text-ink-muted">/ mois</span>
               </div>
 
-              <ul class="space-y-2.5 pt-2 text-xs text-stone-700">
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Tarifs dégressifs pour plusieurs mois</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Prise en charge des charges & maintenance</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Contrat de location rédigé en règle</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Gestion locative pour propriétaires absents</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-gold-deep"></i> Rapport mensuel et suivi régulier</li>
+              <ul class="space-y-2.5 pt-2 text-[13px] sm:text-xs text-stone-700">
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Tarifs dégressifs pour plusieurs mois</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Prise en charge des charges & maintenance</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Contrat de location rédigé en règle</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Gestion locative pour propriétaires absents</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gold-deep shrink-0 mt-0.5"></i><span>Rapport mensuel et suivi régulier</span></li>
               </ul>
             </div>
 
             <div class="pt-6">
-              <a href="https://wa.me/22676997687?text=Bonjour,%20je%20souhaite%20un%20devis%20pour%20un%20long%20séjour%20ou%20une%20gestion%20locative." target="_blank" class="w-full block text-center py-2.5 rounded-full border border-line font-bold text-xs text-ink hover:bg-white transition-colors" rel="noopener noreferrer">
+              <a href="https://wa.me/22676997687?text=Bonjour,%20je%20souhaite%20un%20devis%20pour%20un%20long%20séjour%20ou%20une%20gestion%20locative." target="_blank" class="w-full block text-center py-3 sm:py-2.5 rounded-full border border-stone-300 bg-white/70 font-bold text-[13px] sm:text-xs text-ink hover:bg-white active:scale-[0.98] transition-all" rel="noopener noreferrer">
                 Demander un devis
               </a>
             </div>
@@ -1213,65 +1333,73 @@
     </section>
 
     <!-- ================= SECTION 11: TÉMOIGNAGES ================= -->
-    <section class="scroll-mt-24 px-4 py-20 sm:px-5 sm:py-28" id="temoignages">
+    <section class="scroll-mt-20 sm:scroll-mt-24 px-3.5 py-14 sm:px-5 sm:py-24" id="temoignages">
       <div class="max-w-[1240px] mx-auto">
         
-        <div class="text-center max-w-[600px] mx-auto mb-14 reveal">
-          <span class="inline-block text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
+        <div class="text-center max-w-[600px] mx-auto mb-8 sm:mb-14 reveal">
+          <span class="inline-block text-[11.5px] sm:text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
             Retours d'Expérience
           </span>
-          <h2 class="font-urbanist text-[clamp(28px,4.5vw,52px)] font-semibold text-ink leading-tight">
+          <h2 class="font-urbanist text-[clamp(24px,6vw,52px)] font-semibold text-ink leading-tight">
             Avis de nos résidents.
           </h2>
+          <p class="mt-2 text-xs text-ink-muted md:hidden">Glissez horizontalement pour lire tous les avis</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- Horizontal smooth snap carousel on mobile, 3-col grid on md+ -->
+        <div class="flex md:grid md:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 -mx-3.5 px-3.5 md:mx-auto md:px-0">
           
-          <div class="bg-white rounded-[26px] p-6 border border-line shadow-sm space-y-4 tilt-card reveal">
-            <div class="flex items-center gap-1 text-gold-deep">
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+          <div class="w-[84vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-center bg-white rounded-[24px] sm:rounded-[26px] p-5 sm:p-6 border border-line shadow-sm flex flex-col justify-between space-y-4 tilt-card reveal">
+            <div class="space-y-3.5">
+              <div class="flex items-center gap-1 text-gold-deep">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+              </div>
+              <p class="text-[13.5px] sm:text-[13px] text-stone-700 leading-relaxed">
+                « Arrivé tard à Ouaga pour une mission d'évaluation, le gardien m'a remis les clés sans attente. L'appartement était frais et propre. Nous avons pu travailler avec la connexion fibre sans interruption. La facture avec IFU m'a été transmise directement le lendemain. »
+              </p>
             </div>
-            <p class="text-[13px] text-stone-700 leading-relaxed">
-              « Arrivé tard à Ouaga pour une mission d'évaluation, le gardien m'a remis les clés sans attente. L'appartement était frais et propre. Nous avons pu travailler avec la connexion fibre sans interruption. La facture avec IFU m'a été transmise directement le lendemain. »
-            </p>
             <div class="pt-3 border-t border-line">
               <p class="font-bold text-xs text-ink">B. Ouedraogo</p>
               <p class="text-[11px] text-ink-muted">Mission pour bureau d'études • 10 jours</p>
             </div>
           </div>
 
-          <div class="bg-white rounded-[26px] p-6 border border-line shadow-sm space-y-4 tilt-card reveal">
-            <div class="flex items-center gap-1 text-gold-deep">
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+          <div class="w-[84vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-center bg-white rounded-[24px] sm:rounded-[26px] p-5 sm:p-6 border border-line shadow-sm flex flex-col justify-between space-y-4 tilt-card reveal">
+            <div class="space-y-3.5">
+              <div class="flex items-center gap-1 text-gold-deep">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+              </div>
+              <p class="text-[13.5px] sm:text-[13px] text-stone-700 leading-relaxed">
+                « Pour mon séjour au pays en famille, j'ai loué à Dassasgo. Les enfants ont apprécié la télévision avec Netflix et l'eau chaude constante. Le quartier est accessible et la cour est bien sécurisée. Je recommande vivement Saphil House. »
+              </p>
             </div>
-            <p class="text-[13px] text-stone-700 leading-relaxed">
-              « Pour mon séjour au pays en famille, j'ai loué à Dassasgo. Les enfants ont apprécié la télévision avec Netflix et l'eau chaude constante. Le quartier est accessible et la cour est bien sécurisée. Je recommande vivement Saphil House. »
-            </p>
             <div class="pt-3 border-t border-line">
               <p class="font-bold text-xs text-ink">S. Kaboré</p>
               <p class="text-[11px] text-ink-muted">Séjour familial • 3 semaines</p>
             </div>
           </div>
 
-          <div class="bg-white rounded-[26px] p-6 border border-line shadow-sm space-y-4 tilt-card reveal">
-            <div class="flex items-center gap-1 text-gold-deep">
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+          <div class="w-[84vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-center bg-white rounded-[24px] sm:rounded-[26px] p-5 sm:p-6 border border-line shadow-sm flex flex-col justify-between space-y-4 tilt-card reveal">
+            <div class="space-y-3.5">
+              <div class="flex items-center gap-1 text-gold-deep">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+              </div>
+              <p class="text-[13.5px] sm:text-[13px] text-stone-700 leading-relaxed">
+                « Je réside en France et je confie la gestion de deux appartements à Saphil House. Les loyers sont reversés à date fixe et l'entretien des climatiseurs est pris en charge avec rigueur. Un vrai partenaire de confiance sur place. »
+              </p>
             </div>
-            <p class="text-[13px] text-stone-700 leading-relaxed">
-              « Je réside en France et je confie la gestion de deux appartements à Saphil House. Les loyers sont reversés à date fixe et l'entretien des climatiseurs est pris en charge avec rigueur. Un vrai partenaire de confiance sur place. »
-            </p>
             <div class="pt-3 border-t border-line">
               <p class="font-bold text-xs text-ink">M. Traoré</p>
               <p class="text-[11px] text-ink-muted">Propriétaire bailleur • Paris / Ouaga</p>
@@ -1284,76 +1412,76 @@
     </section>
 
     <!-- ================= SECTION 12: QUESTIONS FRÉQUENTES ================= -->
-    <section class="scroll-mt-24 px-4 py-20 sm:px-5 sm:py-28 bg-paper border-t border-line" id="faq">
+    <section class="scroll-mt-20 sm:scroll-mt-24 px-3.5 py-14 sm:px-5 sm:py-24 bg-paper border-t border-line" id="faq">
       <div class="max-w-[800px] mx-auto">
         
-        <div class="text-center mb-12 reveal">
-          <span class="inline-block text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
+        <div class="text-center mb-8 sm:mb-12 reveal">
+          <span class="inline-block text-[11.5px] sm:text-[12px] font-semibold uppercase tracking-[0.15em] text-gold-deep mb-2">
             Informations Pratiques
           </span>
-          <h2 class="font-urbanist text-[clamp(28px,4.5vw,48px)] font-semibold text-ink leading-tight">
+          <h2 class="font-urbanist text-[clamp(24px,6vw,48px)] font-semibold text-ink leading-tight">
             Questions fréquentes.
           </h2>
         </div>
 
-        <div class="space-y-3">
+        <div class="space-y-2.5 sm:space-y-3">
           
-          <details class="group bg-white rounded-2xl border border-line p-5 shadow-xs transition-all" open>
-            <summary class="flex items-center justify-between font-bold text-ink cursor-pointer list-none text-sm sm:text-base">
+          <details class="group bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-xs transition-all" open>
+            <summary class="flex items-center justify-between gap-3 font-bold text-ink cursor-pointer list-none text-[14px] sm:text-base leading-snug">
               <span>Comment se déroule la réservation d'un appartement ?</span>
-              <span class="transition group-open:rotate-180 text-ink-muted">
+              <span class="transition-transform duration-200 group-open:rotate-180 text-ink-muted shrink-0">
                 <i data-lucide="chevron-down" class="w-4 h-4"></i>
               </span>
             </summary>
-            <p class="mt-3 text-xs sm:text-sm text-ink-muted leading-relaxed">
+            <p class="mt-3 text-[13px] sm:text-sm text-ink-muted leading-relaxed">
               Vous pouvez nous contacter directement par WhatsApp au <strong>+226 76 99 76 87</strong> ou au <strong>+226 05 66 67 76</strong> en précisant vos dates d'arrivée et de départ. Nous vérifions la disponibilité immédiatement et bloquons vos dates après validation.
             </p>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-line p-5 shadow-xs transition-all">
-            <summary class="flex items-center justify-between font-bold text-ink cursor-pointer list-none text-sm sm:text-base">
+          <details class="group bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-xs transition-all">
+            <summary class="flex items-center justify-between gap-3 font-bold text-ink cursor-pointer list-none text-[14px] sm:text-base leading-snug">
               <span>Quels sont les modes de paiement acceptés ?</span>
-              <span class="transition group-open:rotate-180 text-ink-muted">
+              <span class="transition-transform duration-200 group-open:rotate-180 text-ink-muted shrink-0">
                 <i data-lucide="chevron-down" class="w-4 h-4"></i>
               </span>
             </summary>
-            <p class="mt-3 text-xs sm:text-sm text-ink-muted leading-relaxed">
+            <p class="mt-3 text-[13px] sm:text-sm text-ink-muted leading-relaxed">
               Nous acceptons les règlements par Orange Money, Moov Money, virement bancaire local et international, ainsi que les espèces sur place avec remise d'un reçu officiel. Pour les entreprises et institutions, une facture normalisée conforme vous est délivrée.
             </p>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-line p-5 shadow-xs transition-all">
-            <summary class="flex items-center justify-between font-bold text-ink cursor-pointer list-none text-sm sm:text-base">
+          <details class="group bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-xs transition-all">
+            <summary class="flex items-center justify-between gap-3 font-bold text-ink cursor-pointer list-none text-[14px] sm:text-base leading-snug">
               <span>Que se passe-t-il en cas de délestage ou de coupure d'eau ?</span>
-              <span class="transition group-open:rotate-180 text-ink-muted">
+              <span class="transition-transform duration-200 group-open:rotate-180 text-ink-muted shrink-0">
                 <i data-lucide="chevron-down" class="w-4 h-4"></i>
               </span>
             </summary>
-            <p class="mt-3 text-xs sm:text-sm text-ink-muted leading-relaxed">
+            <p class="mt-3 text-[13px] sm:text-sm text-ink-muted leading-relaxed">
               Nos résidences sont raccordées à un groupe électrogène insonorisé qui prend le relais automatiquement en cas d'interruption du réseau électrique. De même, un forage privé avec cuve de stockage et surpresseur alimente l'appartement en continu.
             </p>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-line p-5 shadow-xs transition-all">
-            <summary class="flex items-center justify-between font-bold text-ink cursor-pointer list-none text-sm sm:text-base">
+          <details class="group bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-xs transition-all">
+            <summary class="flex items-center justify-between gap-3 font-bold text-ink cursor-pointer list-none text-[14px] sm:text-base leading-snug">
               <span>Quels sont les horaires d'arrivée (check-in) et de départ (check-out) ?</span>
-              <span class="transition group-open:rotate-180 text-ink-muted">
+              <span class="transition-transform duration-200 group-open:rotate-180 text-ink-muted shrink-0">
                 <i data-lucide="chevron-down" class="w-4 h-4"></i>
               </span>
             </summary>
-            <p class="mt-3 text-xs sm:text-sm text-ink-muted leading-relaxed">
+            <p class="mt-3 text-[13px] sm:text-sm text-ink-muted leading-relaxed">
               L'arrivée s'effectue généralement à partir de 14h00 et le départ avant 12h00. Des aménagements horaires sont possibles sur simple demande en fonction de vos horaires de vol ou d'impératifs professionnels.
             </p>
           </details>
 
-          <details class="group bg-white rounded-2xl border border-line p-5 shadow-xs transition-all">
-            <summary class="flex items-center justify-between font-bold text-ink cursor-pointer list-none text-sm sm:text-base">
+          <details class="group bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-xs transition-all">
+            <summary class="flex items-center justify-between gap-3 font-bold text-ink cursor-pointer list-none text-[14px] sm:text-base leading-snug">
               <span>Proposez-vous un service de transfert aéroport ?</span>
-              <span class="transition group-open:rotate-180 text-ink-muted">
+              <span class="transition-transform duration-200 group-open:rotate-180 text-ink-muted shrink-0">
                 <i data-lucide="chevron-down" class="w-4 h-4"></i>
               </span>
             </summary>
-            <p class="mt-3 text-xs sm:text-sm text-ink-muted leading-relaxed">
+            <p class="mt-3 text-[13px] sm:text-sm text-ink-muted leading-relaxed">
               Oui, sur demande préalable lors de votre confirmation, un chauffeur peut vous attendre à l'aéroport international de Ouagadougou pour vous conduire directement à votre logement.
             </p>
           </details>
@@ -1366,77 +1494,77 @@
   </main>
 
   <!-- ================= FOOTER ================= -->
-  <footer class="bg-ink text-white border-t border-stone-800 pt-16 pb-12 px-4 sm:px-6">
+  <footer class="bg-ink text-white border-t border-stone-800 pt-12 sm:pt-16 pb-24 sm:pb-12 px-4 sm:px-6">
     <div class="max-w-[1280px] mx-auto">
       
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 pb-10 sm:pb-12 border-b border-white/10">
         
-        <div class="space-y-4">
+        <div class="col-span-2 lg:col-span-1 space-y-3.5 sm:space-y-4">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-full bg-white p-0.5 overflow-hidden">
+            <div class="w-9 h-9 rounded-full bg-white p-0.5 overflow-hidden shrink-0">
               <img src="assets/logo.png" alt="Saphil House" class="w-full h-full object-contain" />
             </div>
             <span class="font-urbanist text-xl font-bold tracking-tight text-white">
               Saphil <span class="font-normal text-white/70">House</span>
             </span>
           </div>
-          <p class="text-xs text-white/60 leading-relaxed">
+          <p class="text-xs text-white/60 leading-relaxed max-w-sm">
             Entreprise de services immobiliers et d'hébergement meublé à Ouagadougou, Burkina Faso. Appartements meublés grand confort, résidences d'affaires et gestion locative.
           </p>
         </div>
 
         <div class="space-y-3">
           <h4 class="text-xs font-bold uppercase tracking-wider text-white">Navigation</h4>
-          <ul class="space-y-2 text-xs text-white/70">
-            <li><a href="#top" class="hover:text-gold-soft transition-colors">Accueil</a></li>
-            <li><a href="#decouvrir" class="hover:text-gold-soft transition-colors">Découvrir</a></li>
-            <li><a href="#video-tour" class="hover:text-gold-soft transition-colors">Visite Vidéo</a></li>
-            <li><a href="#residences" class="hover:text-gold-soft transition-colors">Nos Résidences</a></li>
-            <li><a href="#autonomie" class="hover:text-gold-soft transition-colors">Équipements</a></li>
-            <li><a href="#tarifs" class="hover:text-gold-soft transition-colors">Tarifs</a></li>
+          <ul class="space-y-2.5 text-xs text-white/70">
+            <li><a href="#top" class="hover:text-gold-soft transition-colors inline-block py-0.5">Accueil</a></li>
+            <li><a href="#decouvrir" class="hover:text-gold-soft transition-colors inline-block py-0.5">Découvrir</a></li>
+            <li><a href="#video-tour" class="hover:text-gold-soft transition-colors inline-block py-0.5">Visite Vidéo</a></li>
+            <li><a href="#residences" class="hover:text-gold-soft transition-colors inline-block py-0.5">Nos Résidences</a></li>
+            <li><a href="#autonomie" class="hover:text-gold-soft transition-colors inline-block py-0.5">Équipements</a></li>
+            <li><a href="#tarifs" class="hover:text-gold-soft transition-colors inline-block py-0.5">Tarifs</a></li>
           </ul>
         </div>
 
         <div class="space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-white">Secteurs & Quartiers</h4>
-          <ul class="space-y-2 text-xs text-white/70">
-            <li>Dassasgo (Près de l'Échangeur de l'Est)</li>
-            <li>Ouaga 2000 (Zone Résidentielle)</li>
-            <li>Somgandé (Avenue principale)</li>
-            <li>Koulouba (Centre des affaires)</li>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-white">Secteurs</h4>
+          <ul class="space-y-2.5 text-xs text-white/70">
+            <li>Dassasgo (Échangeur Est)</li>
+            <li>Ouaga 2000 (Résidentiel)</li>
+            <li>Somgandé (Avenue)</li>
+            <li>Koulouba (Centre affaires)</li>
           </ul>
         </div>
 
-        <div class="space-y-3">
+        <div class="col-span-2 lg:col-span-1 space-y-3">
           <h4 class="text-xs font-bold uppercase tracking-wider text-white">Contact Direct</h4>
-          <ul class="space-y-2 text-xs text-white/70">
+          <ul class="space-y-2.5 text-xs text-white/70">
             <li>
-              <a href="tel:+22676997687" class="hover:text-gold-soft transition-colors flex items-center gap-2">
-                <i data-lucide="phone" class="w-3.5 h-3.5 text-gold"></i>
+              <a href="tel:+22676997687" class="hover:text-gold-soft transition-colors inline-flex items-center gap-2 py-0.5">
+                <i data-lucide="phone" class="w-3.5 h-3.5 text-gold shrink-0"></i>
                 <span>+226 76 99 76 87</span>
               </a>
             </li>
             <li>
-              <a href="tel:+22605666776" class="hover:text-gold-soft transition-colors flex items-center gap-2">
-                <i data-lucide="phone" class="w-3.5 h-3.5 text-gold"></i>
+              <a href="tel:+22605666776" class="hover:text-gold-soft transition-colors inline-flex items-center gap-2 py-0.5">
+                <i data-lucide="phone" class="w-3.5 h-3.5 text-gold shrink-0"></i>
                 <span>+226 05 66 67 76</span>
               </a>
             </li>
             <li>
-              <a href="https://wa.me/22676997687" target="_blank" class="hover:text-emerald-400 text-emerald-400 font-semibold flex items-center gap-2" rel="noopener noreferrer">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              <a href="https://wa.me/22676997687" target="_blank" class="hover:text-emerald-400 text-emerald-400 font-semibold inline-flex items-center gap-2 py-0.5" rel="noopener noreferrer">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
                 <span>WhatsApp Disponible 24h/24</span>
               </a>
             </li>
-            <li class="pt-2 text-white/50">Ouagadougou, Burkina Faso</li>
+            <li class="pt-1 text-white/50">Ouagadougou, Burkina Faso</li>
           </ul>
         </div>
 
       </div>
 
-      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-white/50 gap-4">
+      <div class="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-white/50 gap-4">
         <p>© 2026 Saphil House. Tous droits réservés.</p>
-        <div class="flex flex-wrap items-center justify-center sm:justify-end gap-5">
+        <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-5 gap-y-2.5">
           <a href="mentions-legales.html" class="hover:text-gold-soft transition-colors">Mentions Légales</a>
           <a href="politique-confidentialite.html" class="hover:text-gold-soft transition-colors">Politique de Confidentialité</a>
           <a href="conditions-generales.html" class="hover:text-gold-soft transition-colors">Conditions de Réservation</a>
@@ -1447,26 +1575,26 @@
     </div>
   </footer>
 
-  <!-- ================= FLOATING WHATSAPP PILL ================= -->
-  <a href="https://wa.me/22676997687?text=Bonjour%20Saphil%20House,%20je%20souhaite%20des%20renseignements%20sur%20vos%20appartements." target="_blank" aria-label="WhatsApp" class="fixed bottom-6 right-6 z-50 bg-[#25D366] hover:bg-[#20ba5a] text-white px-4 py-3 rounded-full shadow-2xl transition-all duration-300 hover:scale-105 flex items-center gap-2 text-xs font-semibold" rel="noopener noreferrer">
-    <i data-lucide="message-circle" class="w-5 h-5"></i>
-    <span>WhatsApp Saphil</span>
+  <!-- ================= FLOATING WHATSAPP FAB (Compact round on mobile, pill on desktop) ================= -->
+  <a href="https://wa.me/22676997687?text=Bonjour%20Saphil%20House,%20je%20souhaite%20des%20renseignements%20sur%20vos%20appartements." target="_blank" aria-label="Contacter Saphil House sur WhatsApp" class="fixed right-4 sm:right-6 safe-bottom-fab z-40 bg-[#25D366] hover:bg-[#20ba5a] text-white w-14 h-14 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full shadow-[0_10px_28px_rgba(37,211,102,0.42)] transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center gap-2 text-xs font-semibold" rel="noopener noreferrer">
+    <i data-lucide="message-circle" class="w-6 h-6 sm:w-5 sm:h-5"></i>
+    <span class="hidden sm:inline">WhatsApp Saphil</span>
   </a>
 
-    <!-- ================= LUXURY IMAGE LIGHTBOX MODAL ================= -->
-  <div id="imageLightbox" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 transition-opacity duration-300 opacity-0 pointer-events-none" onclick="handleLightboxBackdropClick(event)">
-    <button onclick="closeLightbox()" aria-label="Fermer la vue plein écran" title="Fermer" class="absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-all z-20">
+  <!-- ================= LUXURY IMAGE LIGHTBOX MODAL ================= -->
+  <div id="imageLightbox" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl flex items-center justify-center p-3.5 sm:p-8 transition-opacity duration-300 opacity-0 pointer-events-none" onclick="handleLightboxBackdropClick(event)">
+    <button type="button" onclick="closeLightbox()" aria-label="Fermer la vue plein écran" title="Fermer" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-all active:scale-90 z-20">
       <i data-lucide="x" class="w-6 h-6"></i>
     </button>
     <div class="relative max-w-5xl w-full flex flex-col items-center">
-      <div class="relative max-h-[75vh] overflow-hidden rounded-[28px] border border-white/15 shadow-2xl bg-black/50">
-        <img id="lightboxImg" src="" alt="Aperçu Haute Définition Saphil House" class="max-h-[75vh] w-auto max-w-full object-contain transition-transform duration-300" />
+      <div class="relative max-h-[68vh] sm:max-h-[75vh] overflow-hidden rounded-[22px] sm:rounded-[28px] border border-white/15 shadow-2xl bg-black/50">
+        <img id="lightboxImg" src="" alt="Aperçu Haute Définition Saphil House" class="max-h-[68vh] sm:max-h-[75vh] w-auto max-w-full object-contain transition-transform duration-300" />
       </div>
-      <div class="mt-5 text-center text-white space-y-1">
-        <h3 id="lightboxTitle" class="font-urbanist font-bold text-xl sm:text-2xl text-white"></h3>
+      <div class="mt-4 sm:mt-5 text-center text-white space-y-1 px-2">
+        <h3 id="lightboxTitle" class="font-urbanist font-bold text-lg sm:text-2xl text-white"></h3>
         <p id="lightboxCaption" class="text-xs sm:text-sm text-gold-soft"></p>
         <div class="pt-3">
-          <button onclick="openBookingFromLightbox()" class="inline-flex items-center gap-2 bg-white text-ink hover:bg-gold-soft hover:text-ink font-semibold px-6 py-2.5 rounded-full text-xs shadow-lg transition-all active:scale-95">
+          <button type="button" onclick="openBookingFromLightbox()" class="inline-flex items-center gap-2 bg-white text-ink hover:bg-gold-soft hover:text-ink font-semibold px-6 py-3 sm:py-2.5 rounded-full text-xs shadow-lg transition-all active:scale-95">
             <span>Réserver ce logement</span>
             <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </button>
@@ -1475,52 +1603,56 @@
     </div>
   </div>
 
-  <!-- ================= MODAL DE RÉSERVATION ================= -->
-  <div id="bookingModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-line relative animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+  <!-- ================= MODAL DE RÉSERVATION (Bottom Sheet on Mobile, Centered Card on Desktop) ================= -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-w-lg w-full px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:p-8 shadow-2xl border-t sm:border border-line relative max-h-[92dvh] overflow-y-auto">
       
-      <button onclick="closeBookingModal()" aria-label="Fermer la fenêtre de réservation" title="Fermer" class="absolute top-5 right-5 text-stone-400 hover:text-ink p-1.5 rounded-full hover:bg-stone-100 transition-colors">
+      <!-- Mobile Bottom-Sheet Drag Indicator -->
+      <div class="w-10 h-1.5 rounded-full bg-stone-200 mx-auto mb-4 sm:hidden"></div>
+
+      <button type="button" onclick="closeBookingModal()" aria-label="Fermer la fenêtre de réservation" title="Fermer" class="absolute top-4 right-4 sm:top-5 sm:right-5 w-10 h-10 flex items-center justify-center text-stone-400 hover:text-ink rounded-full hover:bg-stone-100 active:scale-90 transition-all">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
-      <div class="flex items-center gap-3 mb-5">
-        <div class="w-10 h-10 rounded-2xl bg-gold-light border border-gold/30 text-gold-deep flex items-center justify-center shadow-xs">
+      <div class="flex items-center gap-3 mb-5 pr-8">
+        <div class="w-10 h-10 rounded-2xl bg-gold-light border border-gold/30 text-gold-deep flex items-center justify-center shadow-xs shrink-0">
           <i data-lucide="calendar" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="font-bold text-lg text-ink">Demande de Séjour</h3>
+          <h3 class="font-bold text-lg text-ink leading-tight">Demande de Séjour</h3>
           <p class="text-xs text-ink-muted">Saphil House • Dassasgo & Ouaga 2000</p>
         </div>
       </div>
 
-      <form id="reservationForm" onsubmit="handleReservationSubmit(event)" class="space-y-4">
+      <form id="reservationForm" onsubmit="handleReservationSubmit(event)" class="space-y-3.5 sm:space-y-4">
         
         <div>
           <label for="modalProperty" class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Bien souhaité</label>
-          <select id="modalProperty" name="modalProperty" aria-label="Sélectionnez le bien souhaité" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:ring-1 focus:ring-gold">
+          <select id="modalProperty" name="modalProperty" aria-label="Sélectionnez le bien souhaité" class="w-full bg-paper border border-line rounded-xl px-3.5 py-3 sm:py-2.5 text-[16px] sm:text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-gold/60">
             <option value="Appartement VIP Dassasgo (45 000 FCFA/nuitée)">Appartement VIP Dassasgo — 45 000 FCFA/nuitée</option>
             <option value="Villa Prestige Ouaga 2000 (120 000 FCFA/nuitée)">Villa Prestige Piscine Ouaga 2000 — 120 000 FCFA/nuitée</option>
             <option value="Penthouse Somgandé (60 000 FCFA/nuitée)">Penthouse Somgandé — 60 000 FCFA/nuitée</option>
+            <option value="Duplex Contemporain Dassasgo (85 000 FCFA/nuitée)">Duplex Contemporain Dassasgo — 85 000 FCFA/nuitée</option>
             <option value="Suite Executive Koulouba (50 000 FCFA/nuitée)">Suite Executive Koulouba — 50 000 FCFA/nuitée</option>
             <option value="Moyen ou Long Séjour">Moyen ou Long Séjour (Bail Mensuel)</option>
           </select>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="modalArrival" class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Arrivée</label>
-            <input type="date" id="modalArrival" name="modalArrival" aria-label="Date d'arrivée" required class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-gold" />
+            <input type="date" id="modalArrival" name="modalArrival" aria-label="Date d'arrivée" required class="w-full bg-paper border border-line rounded-xl px-3.5 py-2.5 text-[16px] sm:text-xs text-ink focus:outline-none focus:ring-2 focus:ring-gold/60" />
           </div>
           <div>
             <label for="modalDeparture" class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Départ</label>
-            <input type="date" id="modalDeparture" name="modalDeparture" aria-label="Date de départ" required class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-gold" />
+            <input type="date" id="modalDeparture" name="modalDeparture" aria-label="Date de départ" required class="w-full bg-paper border border-line rounded-xl px-3.5 py-2.5 text-[16px] sm:text-xs text-ink focus:outline-none focus:ring-2 focus:ring-gold/60" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="modalGuests" class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Voyageurs</label>
-            <select id="modalGuests" name="modalGuests" aria-label="Nombre de personnes" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-gold">
+            <select id="modalGuests" name="modalGuests" aria-label="Nombre de personnes" class="w-full bg-paper border border-line rounded-xl px-3.5 py-2.5 text-[16px] sm:text-xs text-ink focus:outline-none focus:ring-2 focus:ring-gold/60">
               <option value="1 personne">1 personne</option>
               <option value="2 personnes">2 personnes</option>
               <option value="3-4 personnes">3-4 personnes</option>
@@ -1529,21 +1661,21 @@
           </div>
           <div>
             <label for="modalName" class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Votre Nom</label>
-            <input type="text" id="modalName" name="modalName" placeholder="Ex: M. Ouedraogo" aria-label="Votre nom complet" required class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-gold" />
+            <input type="text" id="modalName" name="modalName" placeholder="Ex: M. Ouedraogo" aria-label="Votre nom complet" required class="w-full bg-paper border border-line rounded-xl px-3.5 py-2.5 text-[16px] sm:text-xs text-ink focus:outline-none focus:ring-2 focus:ring-gold/60" />
           </div>
         </div>
 
         <div>
           <label for="modalPhone" class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Téléphone / WhatsApp</label>
-          <input type="tel" id="modalPhone" name="modalPhone" placeholder="+226 ... ou indicatif pays" aria-label="Numéro de téléphone ou WhatsApp" required class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-gold" />
+          <input type="tel" id="modalPhone" name="modalPhone" placeholder="+226 ... ou indicatif pays" aria-label="Numéro de téléphone ou WhatsApp" required class="w-full bg-paper border border-line rounded-xl px-3.5 py-2.5 text-[16px] sm:text-xs text-ink focus:outline-none focus:ring-2 focus:ring-gold/60" />
         </div>
 
         <div>
           <label for="modalNotes" class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Précisions (Optionnel)</label>
-          <textarea id="modalNotes" name="modalNotes" rows="2" placeholder="Heure estimée d'arrivée, besoin de facture société..." aria-label="Précisions optionnelles pour votre séjour" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-gold"></textarea>
+          <textarea id="modalNotes" name="modalNotes" rows="2" placeholder="Heure estimée d'arrivée, besoin de facture société..." aria-label="Précisions optionnelles pour votre séjour" class="w-full bg-paper border border-line rounded-xl px-3.5 py-2.5 text-[16px] sm:text-xs text-ink focus:outline-none focus:ring-2 focus:ring-gold/60"></textarea>
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs shadow transition-all flex items-center justify-center gap-2">
+        <button type="submit" class="w-full py-3.5 sm:py-3 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-[14px] sm:text-xs shadow active:scale-[0.98] transition-all flex items-center justify-center gap-2">
           <i data-lucide="message-circle" class="w-4 h-4"></i>
           <span>Transmettre la demande sur WhatsApp</span>
         </button>
@@ -1556,55 +1688,99 @@
     </div>
   </div>
 
-  <!-- JavaScript: Real Video Player, Scroll Reveal, Form Logic -->
+  <!-- JavaScript: Real Video Player, Scroll Reveal, Touch-Optimized 3D Deck, Form Logic -->
   <script>
     lucide.createIcons();
 
-    // Scroll Reveal with Intersection Observer
+    // Scroll Reveal with Intersection Observer (snappy on mobile, unobserves after reveal)
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('active');
+          revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.05, rootMargin: '0px 0px -24px 0px' });
 
     document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
-    // Mobile menu toggle
+    // ================= ANIMATED MOBILE MENU DRAWER =================
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const mobileMenu = document.getElementById('mobileMenu');
-    function toggleMobileMenu() {
-      mobileMenu.classList.toggle('hidden');
+    const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
+    let isMobileMenuOpen = false;
+
+    function setMobileMenuState(open) {
+      isMobileMenuOpen = open;
+      if (!mobileMenu || !mobileMenuBackdrop) return;
+      mobileMenu.classList.toggle('is-open', open);
+      mobileMenuBackdrop.classList.toggle('is-open', open);
+      mobileMenuBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mobileMenuBtn?.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+      const iconEl = document.getElementById('mobileMenuIcon');
+      if (iconEl) {
+        iconEl.setAttribute('data-lucide', open ? 'x' : 'menu');
+        lucide.createIcons();
+      }
+      document.body.style.overflow = open ? 'hidden' : '';
     }
+
+    function toggleMobileMenu() {
+      setMobileMenuState(!isMobileMenuOpen);
+    }
+
+    function closeMobileMenu() {
+      if (isMobileMenuOpen) setMobileMenuState(false);
+    }
+
     mobileMenuBtn?.addEventListener('click', toggleMobileMenu);
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768 && isMobileMenuOpen) closeMobileMenu();
+    });
 
     // ================= REAL HTML5 MOTION VIDEO CONTROLLER =================
     const playerVideo = document.getElementById('playerVideo');
     const bigPlayBtnOverlay = document.getElementById('bigPlayBtnOverlay');
+    const videoControlsBar = document.getElementById('videoControlsBar');
     const videoProgressBar = document.getElementById('videoProgressBar');
     const videoTimecode = document.getElementById('videoTimecode');
-    const playIconControl = document.getElementById('playIconControl');
     const playTextControl = document.getElementById('playTextControl');
-    const volumeIcon = document.getElementById('volumeIcon');
+
+    function setVideoControlsVisible(visible) {
+      if (!videoControlsBar) return;
+      videoControlsBar.classList.toggle('opacity-0', !visible);
+      videoControlsBar.classList.toggle('pointer-events-none', !visible);
+    }
+
+    function updateVideoPlayIcon(isPlaying) {
+      const icon = document.getElementById('playIconControl');
+      if (icon) {
+        icon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+        lucide.createIcons();
+      }
+    }
 
     function toggleMainVideo() {
+      if (!playerVideo) return;
       if (playerVideo.paused) {
-        playerVideo.play();
-        bigPlayBtnOverlay.style.opacity = '0';
-        bigPlayBtnOverlay.style.pointerEvents = 'none';
-        playTextControl.textContent = 'Pause';
+        playerVideo.play().then(() => {
+          bigPlayBtnOverlay.style.opacity = '0';
+          bigPlayBtnOverlay.style.pointerEvents = 'none';
+          setVideoControlsVisible(true);
+          if (playTextControl) playTextControl.textContent = 'Pause';
+          updateVideoPlayIcon(true);
+        }).catch(() => {});
       } else {
         playerVideo.pause();
         bigPlayBtnOverlay.style.opacity = '1';
         bigPlayBtnOverlay.style.pointerEvents = 'auto';
-        playTextControl.textContent = 'Lecture';
+        if (playTextControl) playTextControl.textContent = 'Lecture';
+        updateVideoPlayIcon(false);
       }
-      lucide.createIcons();
     }
 
     // Update progress bar & timecode on video time update
-    playerVideo.addEventListener('timeupdate', () => {
+    playerVideo?.addEventListener('timeupdate', () => {
       if (playerVideo.duration) {
         const pct = (playerVideo.currentTime / playerVideo.duration) * 100;
         videoProgressBar.style.width = pct + '%';
@@ -1618,42 +1794,51 @@
       }
     });
 
-    playerVideo.addEventListener('ended', () => {
+    playerVideo?.addEventListener('ended', () => {
       bigPlayBtnOverlay.style.opacity = '1';
       bigPlayBtnOverlay.style.pointerEvents = 'auto';
-      playTextControl.textContent = 'Rejouer';
+      setVideoControlsVisible(false);
+      if (playTextControl) playTextControl.textContent = 'Rejouer';
+      updateVideoPlayIcon(false);
       videoProgressBar.style.width = '100%';
     });
 
     function seekMainVideo(e) {
+      e.stopPropagation();
       const rect = e.currentTarget.getBoundingClientRect();
       const clickX = e.clientX - rect.left;
       const pct = Math.max(0, Math.min(1, clickX / rect.width));
-      if (playerVideo.duration) {
+      if (playerVideo && playerVideo.duration) {
         playerVideo.currentTime = pct * playerVideo.duration;
       }
     }
 
     function toggleMuteVideo() {
+      if (!playerVideo) return;
       playerVideo.muted = !playerVideo.muted;
-      if (playerVideo.muted) {
-        volumeIcon.setAttribute('data-lucide', 'volume-x');
-      } else {
-        volumeIcon.setAttribute('data-lucide', 'volume-2');
+      const icon = document.getElementById('volumeIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', playerVideo.muted ? 'volume-x' : 'volume-2');
+        lucide.createIcons();
       }
-      lucide.createIcons();
     }
 
     function toggleFullScreenVideo() {
       const container = document.getElementById('videoContainer');
       if (!document.fullscreenElement) {
-        container.requestFullscreen?.().catch(() => {});
+        if (container?.requestFullscreen) {
+          container.requestFullscreen().catch(() => {
+            playerVideo?.webkitEnterFullscreen?.();
+          });
+        } else if (playerVideo?.webkitEnterFullscreen) {
+          playerVideo.webkitEnterFullscreen();
+        }
       } else {
         document.exitFullscreen?.().catch(() => {});
       }
     }
 
-    // ================= 3D CARD STACK DECK LOGIC (AGAPEO STYLE) =================
+    // ================= 3D CARD STACK DECK LOGIC (TOUCH-FLUID AGAPEO STYLE) =================
     const residencesDeckData = [
       {
         id: 'dassasgo-vip',
@@ -1804,6 +1989,32 @@
     let activeDeckIndex = 0;
     let isDeckAnimating = false;
     let deckCardsElements = [];
+    let deckDragState = {
+      activeCard: null,
+      startX: 0,
+      startY: 0,
+      currentX: 0,
+      startTime: 0,
+      axis: null,
+      wasDragged: false
+    };
+
+    function renderDeckDots() {
+      const dotsContainer = document.getElementById('deckDots');
+      if (!dotsContainer) return;
+      dotsContainer.innerHTML = residencesDeckData.map((item, idx) => `
+        <button type="button" onclick="goToDeckCard(${idx})" aria-label="Voir ${item.title}" class="h-2 rounded-full transition-all duration-300 ${idx === activeDeckIndex ? 'w-6 bg-ink' : 'w-2 bg-stone-300 hover:bg-gold'}"></button>
+      `).join('');
+    }
+
+    function goToDeckCard(index) {
+      if (isDeckAnimating || index === activeDeckIndex) return;
+      isDeckAnimating = true;
+      activeDeckIndex = index;
+      updateDeckPositions();
+      updateDetailsPanel();
+      setTimeout(() => { isDeckAnimating = false; }, 260);
+    }
 
     function init3DDeck() {
       const wrapper = document.getElementById('deckWrapper');
@@ -1818,38 +2029,38 @@
 
         card.innerHTML = `
           <div class="relative w-full h-full overflow-hidden select-none">
-            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover pointer-events-none" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 pointer-events-none"></div>
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30 pointer-events-none"></div>
 
             <!-- Top Badges -->
-            <div class="absolute top-4 inset-x-4 flex items-center justify-between">
-              <span class="inline-flex items-center gap-1.5 bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold px-3 py-1 rounded-full border border-white/15 shadow-sm pointer-events-none">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>${item.status}</span>
+            <div class="absolute top-3.5 sm:top-4 inset-x-3.5 sm:inset-x-4 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 bg-black/60 backdrop-blur-md text-white text-[10.5px] sm:text-[11px] font-semibold px-2.5 sm:px-3 py-1 rounded-full border border-white/15 shadow-sm pointer-events-none truncate">
+                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span class="truncate">${item.status}</span>
               </span>
-              <button onclick="event.stopPropagation(); openLightbox('${item.image}', '${item.title}', '${item.district} — ${item.price}${item.period}')" aria-label="Agrandir la photo" title="Agrandir la photo" class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-ink text-[11px] font-bold px-3 py-1 rounded-full shadow-md border border-line transition-all active:scale-90 cursor-pointer pointer-events-auto">
+              <button type="button" onclick="event.stopPropagation(); openLightbox('${item.image}', '${item.title.replace(/'/g, "\\'")}', '${item.district.replace(/'/g, "\\'")} — ${item.price}${item.period}')" aria-label="Agrandir la photo" title="Agrandir la photo" class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-ink text-[10.5px] sm:text-[11px] font-bold px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-full shadow-md border border-line transition-all active:scale-90 cursor-pointer pointer-events-auto shrink-0">
                 <i data-lucide="maximize-2" class="w-3 h-3 text-gold-deep"></i>
                 <span>Agrandir</span>
               </button>
             </div>
 
             <!-- Bottom Information Overlay -->
-            <div class="absolute bottom-5 inset-x-5 text-white pointer-events-none">
-              <span class="inline-block text-[11px] font-bold tracking-wider uppercase text-gold-soft mb-1 drop-shadow-sm">
+            <div class="absolute bottom-4 sm:bottom-5 inset-x-4 sm:inset-x-5 text-white pointer-events-none">
+              <span class="inline-block text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-gold-soft mb-1 drop-shadow-sm">
                 ${item.badgeType}
               </span>
-              <h4 class="font-urbanist font-extrabold text-[22px] sm:text-[24px] leading-tight text-white drop-shadow-md">
+              <h4 class="font-urbanist font-extrabold text-[19px] sm:text-[24px] leading-tight text-white drop-shadow-md">
                 ${item.title}
               </h4>
-              <p class="text-[12px] text-white/80 flex items-center gap-1.5 mt-1 drop-shadow-sm">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold-soft"></i>
-                <span>${item.district}</span>
+              <p class="text-[11.5px] sm:text-[12px] text-white/85 flex items-center gap-1.5 mt-1 drop-shadow-sm">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold-soft shrink-0"></i>
+                <span class="truncate">${item.district}</span>
               </p>
 
               <!-- Tags / Pills -->
-              <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-white/15">
+              <div class="flex flex-wrap gap-1.5 mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-white/15">
                 ${item.cardTags.map(tag => `
-                  <span class="bg-black/50 backdrop-blur-sm border border-white/15 text-[11px] font-medium text-white/95 px-2.5 py-0.5 rounded-full">
+                  <span class="bg-black/50 backdrop-blur-sm border border-white/15 text-[10.5px] sm:text-[11px] font-medium text-white/95 px-2.5 py-0.5 rounded-full">
                     ${tag}
                   </span>
                 `).join('')}
@@ -1858,59 +2069,100 @@
           </div>
         `;
 
-        // Click on front card advances deck
+        // Click on front card advances deck (only if user didn't drag)
         card.addEventListener('click', (e) => {
-          if (isDeckAnimating) return;
-          const cardIdx = parseInt(card.getAttribute('data-index'));
+          if (e.target.closest('button')) return;
+          if (isDeckAnimating || deckDragState.wasDragged) {
+            deckDragState.wasDragged = false;
+            return;
+          }
+          const cardIdx = parseInt(card.getAttribute('data-index'), 10);
           if (cardIdx === activeDeckIndex) {
             nextDeckCard();
           }
         });
 
-        // Swipe & drag handling
-        let startX = 0;
-        let currentX = 0;
-        let isDragging = false;
+        // Touch start with smart axis locking so vertical scrolling is NEVER blocked
+        card.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button')) return;
+          if (isDeckAnimating || parseInt(card.getAttribute('data-index'), 10) !== activeDeckIndex) return;
+          const touch = e.touches[0];
+          deckDragState = {
+            activeCard: card,
+            startX: touch.clientX,
+            startY: touch.clientY,
+            currentX: touch.clientX,
+            startTime: Date.now(),
+            axis: null,
+            wasDragged: false
+          };
+        }, { passive: true });
 
-        const onStart = (clientX) => {
-          if (parseInt(card.getAttribute('data-index')) !== activeDeckIndex) return;
-          startX = clientX;
-          currentX = clientX;
-          isDragging = true;
-        };
+        card.addEventListener('touchmove', (e) => {
+          if (deckDragState.activeCard !== card) return;
+          const touch = e.touches[0];
+          const dx = touch.clientX - deckDragState.startX;
+          const dy = touch.clientY - deckDragState.startY;
 
-        const onMove = (clientX) => {
-          if (!isDragging) return;
-          currentX = clientX;
-          const diff = currentX - startX;
-          const rot = diff * 0.05;
+          // Decide gesture axis after 8px of movement
+          if (!deckDragState.axis) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            deckDragState.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y';
+          }
+
+          // Vertical scroll: release immediately and let browser scroll natively
+          if (deckDragState.axis === 'y') {
+            deckDragState.activeCard = null;
+            return;
+          }
+
+          // Horizontal swipe: prevent diagonal page jitter and track thumb smoothly
+          if (e.cancelable) e.preventDefault();
+          deckDragState.wasDragged = true;
+          deckDragState.currentX = touch.clientX;
+          const rot = dx * 0.045;
           card.style.transition = 'none';
-          card.style.transform = `translate3d(${diff}px, 0, 0) rotate(${rot}deg)`;
-        };
+          card.style.transform = `translate3d(${dx}px, ${Math.abs(dx) * 0.04}px, 0) rotate(${rot}deg)`;
+        }, { passive: false });
 
-        const onEnd = () => {
-          if (!isDragging) return;
-          isDragging = false;
-          const diff = currentX - startX;
-          card.style.transition = 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1)';
-          if (diff < -70) {
+        const finishCardDrag = () => {
+          if (deckDragState.activeCard !== card) return;
+          const dx = deckDragState.currentX - deckDragState.startX;
+          const elapsed = Math.max(1, Date.now() - deckDragState.startTime);
+          const velocity = Math.abs(dx) / elapsed;
+          const axis = deckDragState.axis;
+          deckDragState.activeCard = null;
+          deckDragState.axis = null;
+
+          if (axis !== 'x') return;
+
+          card.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+          if (dx < -55 || (dx < -22 && velocity > 0.35)) {
             throwCard('left');
-          } else if (diff > 70) {
+          } else if (dx > 55 || (dx > 22 && velocity > 0.35)) {
             throwCard('right');
           } else {
             updateDeckPositions();
           }
         };
 
-        // Touch events
-        card.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
-        card.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
-        card.addEventListener('touchend', onEnd);
+        card.addEventListener('touchend', finishCardDrag);
+        card.addEventListener('touchcancel', finishCardDrag);
 
-        // Mouse events
-        card.addEventListener('mousedown', (e) => onStart(e.clientX));
-        window.addEventListener('mousemove', (e) => { if (isDragging) onMove(e.clientX); });
-        window.addEventListener('mouseup', () => { if (isDragging) onEnd(); });
+        // Mouse drag support (desktop)
+        card.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          if (isDeckAnimating || parseInt(card.getAttribute('data-index'), 10) !== activeDeckIndex) return;
+          deckDragState = {
+            activeCard: card,
+            startX: e.clientX,
+            startY: e.clientY,
+            currentX: e.clientX,
+            startTime: Date.now(),
+            axis: 'x',
+            wasDragged: false
+          };
+        });
 
         wrapper.appendChild(card);
         deckCardsElements.push(card);
@@ -1921,12 +2173,43 @@
       lucide.createIcons();
     }
 
+    // Single global mouse move/up listener for desktop dragging
+    window.addEventListener('mousemove', (e) => {
+      const card = deckDragState.activeCard;
+      if (!card || deckDragState.axis !== 'x') return;
+      const dx = e.clientX - deckDragState.startX;
+      if (Math.abs(dx) > 6) deckDragState.wasDragged = true;
+      deckDragState.currentX = e.clientX;
+      card.style.transition = 'none';
+      card.style.transform = `translate3d(${dx}px, 0, 0) rotate(${dx * 0.045}deg)`;
+    });
+
+    window.addEventListener('mouseup', () => {
+      const card = deckDragState.activeCard;
+      if (!card) return;
+      const dx = deckDragState.currentX - deckDragState.startX;
+      const elapsed = Math.max(1, Date.now() - deckDragState.startTime);
+      const velocity = Math.abs(dx) / elapsed;
+      deckDragState.activeCard = null;
+      deckDragState.axis = null;
+      card.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+      if (dx < -65 || (dx < -25 && velocity > 0.35)) {
+        throwCard('left');
+      } else if (dx > 65 || (dx > 25 && velocity > 0.35)) {
+        throwCard('right');
+      } else {
+        updateDeckPositions();
+      }
+    });
+
     function updateDeckPositions() {
       const total = residencesDeckData.length;
+      const isCompact = window.innerWidth < 640;
+
       deckCardsElements.forEach((card, i) => {
         const offset = (i - activeDeckIndex + total) % total;
         card.classList.remove('swiping-left', 'swiping-right');
-        card.style.transition = 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease';
+        card.style.transition = 'transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease';
 
         if (offset === 0) {
           card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
@@ -1935,25 +2218,33 @@
           card.style.pointerEvents = 'auto';
           card.style.filter = 'none';
         } else if (offset === 1) {
-          card.style.transform = 'translate3d(16px, 0, -20px) rotate(3deg) scale(0.97)';
+          card.style.transform = isCompact
+            ? 'translate3d(8px, 7px, -20px) rotate(2deg) scale(0.96)'
+            : 'translate3d(16px, 0, -20px) rotate(3deg) scale(0.97)';
           card.style.zIndex = '25';
           card.style.opacity = '0.96';
           card.style.pointerEvents = 'none';
           card.style.filter = 'brightness(0.92)';
         } else if (offset === 2) {
-          card.style.transform = 'translate3d(30px, 0, -40px) rotate(6deg) scale(0.94)';
+          card.style.transform = isCompact
+            ? 'translate3d(14px, 13px, -40px) rotate(3.6deg) scale(0.92)'
+            : 'translate3d(30px, 0, -40px) rotate(6deg) scale(0.94)';
           card.style.zIndex = '20';
-          card.style.opacity = '0.88';
+          card.style.opacity = '0.85';
           card.style.pointerEvents = 'none';
-          card.style.filter = 'brightness(0.85)';
+          card.style.filter = 'brightness(0.84)';
         } else if (offset === 3) {
-          card.style.transform = 'translate3d(42px, 0, -60px) rotate(9deg) scale(0.91)';
+          card.style.transform = isCompact
+            ? 'translate3d(18px, 18px, -60px) rotate(4.8deg) scale(0.88)'
+            : 'translate3d(42px, 0, -60px) rotate(9deg) scale(0.91)';
           card.style.zIndex = '15';
-          card.style.opacity = '0.60';
+          card.style.opacity = isCompact ? '0.45' : '0.60';
           card.style.pointerEvents = 'none';
           card.style.filter = 'brightness(0.75)';
         } else {
-          card.style.transform = 'translate3d(50px, 0, -80px) rotate(11deg) scale(0.88)';
+          card.style.transform = isCompact
+            ? 'translate3d(20px, 20px, -80px) rotate(5deg) scale(0.85)'
+            : 'translate3d(50px, 0, -80px) rotate(11deg) scale(0.88)';
           card.style.zIndex = '10';
           card.style.opacity = '0';
           card.style.pointerEvents = 'none';
@@ -1965,7 +2256,14 @@
       if (counter) {
         counter.textContent = `0${activeDeckIndex + 1} / 0${total}`;
       }
+      renderDeckDots();
     }
+
+    let resizeDeckTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeDeckTimer);
+      resizeDeckTimer = setTimeout(updateDeckPositions, 120);
+    });
 
     function throwCard(direction) {
       if (isDeckAnimating) return;
@@ -1983,7 +2281,7 @@
         updateDeckPositions();
         updateDetailsPanel();
         isDeckAnimating = false;
-      }, 280);
+      }, 250);
     }
 
     function nextDeckCard() {
@@ -1999,7 +2297,7 @@
       updateDetailsPanel();
       setTimeout(() => {
         isDeckAnimating = false;
-      }, 280);
+      }, 250);
     }
 
     function updateDetailsPanel() {
@@ -2007,14 +2305,17 @@
       const box = document.getElementById('propertyDetailsBox');
       if (!box || !item) return;
 
-      // Smooth opacity bump
-      box.style.opacity = '0.4';
+      box.style.opacity = '0.45';
       box.style.transform = 'translateY(4px)';
 
       setTimeout(() => {
-        document.getElementById('detailBadge').textContent = item.badgeType.toUpperCase();
-        document.getElementById('detailAccent').textContent = item.accentWord;
-        document.getElementById('detailLead').textContent = item.leadText;
+        const badgeEl = document.getElementById('detailBadge');
+        const accentEl = document.getElementById('detailAccent');
+        const leadEl = document.getElementById('detailLead');
+        if (badgeEl) badgeEl.textContent = item.badgeType.toUpperCase();
+        if (accentEl) accentEl.textContent = item.accentWord;
+        if (leadEl) leadEl.textContent = item.leadText;
+
         document.getElementById('propDistrict').textContent = item.district.toUpperCase();
         document.getElementById('propTitle').textContent = item.title;
         document.getElementById('propPrice').textContent = item.price;
@@ -2023,11 +2324,11 @@
 
         const amenitiesGrid = document.getElementById('propAmenities');
         amenitiesGrid.innerHTML = item.amenities.map(am => `
-          <div class="flex items-center gap-2.5 p-2 rounded-xl bg-paper/80 border border-line/60">
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-paper/80 border border-line/60 min-w-0">
             <span class="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-gold-deep shadow-2xs border border-line/50 shrink-0">
               <i data-lucide="${am.icon}" class="w-3.5 h-3.5"></i>
             </span>
-            <span class="text-[12px] font-medium text-ink">${am.text}</span>
+            <span class="text-[11.5px] sm:text-[12px] font-medium text-ink leading-snug">${am.text}</span>
           </div>
         `).join('');
 
@@ -2039,7 +2340,7 @@
 
         box.style.opacity = '1';
         box.style.transform = 'translateY(0)';
-      }, 140);
+      }, 120);
     }
 
     function bookActiveDeckCard() {
@@ -2047,19 +2348,13 @@
       openBookingModal(item.title, item.price);
     }
 
-    // Initialize 3D Card Stack on DOM Load
-    document.addEventListener('DOMContentLoaded', () => {
-      init3DDeck();
-    });
-    // In case DOM is already loaded
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      init3DDeck();
-    }
-
-    // Modal
+    // Modal (with body scroll lock for smooth mobile UX)
     function openBookingModal(propertyTitle, price) {
       const modal = document.getElementById('bookingModal');
+      if (!modal) return;
       modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
       if (propertyTitle) {
         const select = document.getElementById('modalProperty');
         for (let i = 0; i < select.options.length; i++) {
@@ -2080,10 +2375,14 @@
       const depInput = document.getElementById('modalDeparture');
       if (!arrInput.value) arrInput.value = toISO(tomorrow);
       if (!depInput.value) depInput.value = toISO(depart);
+      lucide.createIcons();
     }
 
     function closeBookingModal() {
-      document.getElementById('bookingModal').classList.add('hidden');
+      const modal = document.getElementById('bookingModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      if (!isMobileMenuOpen) document.body.style.overflow = '';
     }
 
     document.getElementById('bookingModal')?.addEventListener('click', function(e) {
@@ -2110,21 +2409,28 @@
         (notes ? `- Précisions : ${notes}\n` : '') +
         `\nMerci de me confirmer la disponibilité.`;
 
-      window.open(`https://wa.me/22676997687?text=${encodeURIComponent(message)}`, '_blank');
+      window.open(`https://wa.me/22676997687?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
       closeBookingModal();
     }
   
     // ================= ENHANCED LUXURY ANIMATIONS & INTERACTIONS =================
 
-    // 1. Reading Progress Bar
+    // 1. Reading Progress Bar (throttled via requestAnimationFrame for 60fps mobile scroll)
     function initScrollProgress() {
       const bar = document.getElementById('scrollProgress');
       if (!bar) return;
+      let ticking = false;
       window.addEventListener('scroll', () => {
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
-        bar.style.width = `${progress}%`;
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+            bar.style.width = `${progress}%`;
+            ticking = false;
+          });
+          ticking = true;
+        }
       }, { passive: true });
     }
 
@@ -2152,11 +2458,11 @@
       sections.forEach(s => observer.observe(s));
     }
 
-    // 3. Hero iPhone 3D Mouse Parallax
+    // 3. Hero iPhone 3D Mouse Parallax (Desktop fine pointer only)
     function initHeroParallax() {
       const hero = document.getElementById('top');
       const phone = document.querySelector('.tilt-card');
-      if (!hero || !phone || window.innerWidth < 1024) return;
+      if (!hero || !phone || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.innerWidth < 1024) return;
 
       hero.addEventListener('mousemove', (e) => {
         const rect = hero.getBoundingClientRect();
@@ -2172,7 +2478,7 @@
       });
     }
 
-    // 5. Luxury Full-Screen Lightbox
+    // 4. Luxury Full-Screen Lightbox
     let activeLightboxProperty = null;
 
     function openLightbox(src, title, caption) {
@@ -2205,7 +2511,7 @@
       setTimeout(() => {
         box.classList.add('hidden');
         box.style.pointerEvents = 'none';
-        document.body.style.overflow = '';
+        if (!isMobileMenuOpen) document.body.style.overflow = '';
       }, 300);
     }
 
@@ -2220,24 +2526,24 @@
       closeLightbox();
       setTimeout(() => {
         openBookingModal(title, '');
-      }, 350);
+      }, 320);
     }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeMobileMenu();
         closeLightbox();
         closeBookingModal();
       }
     });
 
-    // 6. Smooth FAQ Accordion Interactions
+    // 5. Smooth FAQ Accordion Interactions
     function initFAQAccordion() {
       const detailsList = document.querySelectorAll('#faq details');
       detailsList.forEach(detail => {
         detail.addEventListener('toggle', () => {
           if (detail.open) {
             detail.classList.add('border-gold/40', 'bg-gold-light/20');
-            // Close siblings for clean accordion
             detailsList.forEach(other => {
               if (other !== detail && other.open) {
                 other.removeAttribute('open');
@@ -2251,18 +2557,22 @@
       });
     }
 
-    // Initialize all enhancements on load
-    window.addEventListener('DOMContentLoaded', () => {
+    // Single-run initialization guard
+    let saphilInitialized = false;
+    function initSaphilApp() {
+      if (saphilInitialized) return;
+      saphilInitialized = true;
+      init3DDeck();
       initScrollProgress();
       initScrollSpy();
       initHeroParallax();
       initFAQAccordion();
-    });
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      initScrollProgress();
-      initScrollSpy();
-      initHeroParallax();
-      initFAQAccordion();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSaphilApp);
+    } else {
+      initSaphilApp();
     }
 
   </script>

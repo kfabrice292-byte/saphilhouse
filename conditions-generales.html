@@ -45,20 +45,27 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
+    html, body { overflow-x: clip; -webkit-tap-highlight-color: transparent; }
     body { background-color: #FAF8F5; color: #0D1118; }
     .shadow-luxury { box-shadow: 0 14px 34px -10px rgba(13, 17, 24, 0.08), 0 2px 6px rgba(13, 17, 24, 0.03); }
+    #mobileMenu { opacity: 0; transform: translateY(-10px) scale(0.98); pointer-events: none; visibility: hidden; transition: opacity 0.22s ease, transform 0.25s ease, visibility 0.22s; }
+    #mobileMenu.is-open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; visibility: visible; }
+    #mobileMenuBackdrop { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.22s ease, visibility 0.22s; }
+    #mobileMenuBackdrop.is-open { opacity: 1; pointer-events: auto; visibility: visible; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between">
 
+  <div id="mobileMenuBackdrop" onclick="closeMobileMenu()" class="fixed inset-0 z-40 bg-ink/35 backdrop-blur-sm md:hidden" aria-hidden="true"></div>
+
   <!-- Floating Pill Navbar -->
-  <header class="fixed top-4 sm:top-5 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
-    <div class="max-w-[1040px] mx-auto bg-white/95 backdrop-blur-md rounded-full border border-stone-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)] px-4 sm:px-7 py-2.5 sm:py-3 flex items-center justify-between gap-4 pointer-events-auto">
-      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+  <header class="fixed top-3 sm:top-5 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <div class="max-w-[1040px] mx-auto bg-white/95 backdrop-blur-md rounded-full border border-stone-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)] px-3.5 sm:px-7 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 pointer-events-auto">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 shrink-0 group min-w-0">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white p-0.5 border border-stone-200 shadow-xs overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
           <img src="assets/logo.png" alt="Saphil House" class="w-full h-full object-contain" />
         </div>
-        <span class="font-urbanist font-extrabold text-[15px] sm:text-[17px] tracking-tight text-ink uppercase group-hover:text-gold-deep transition-colors">
+        <span class="font-urbanist font-extrabold text-[14px] min-[375px]:text-[15px] sm:text-[17px] tracking-tight text-ink uppercase group-hover:text-gold-deep transition-colors truncate">
           SAPHIL <span class="font-light text-stone-500">HOUSE</span>
         </span>
       </a>
@@ -68,34 +75,46 @@
         <a href="index.html#tarifs" class="hover:text-stone-950 transition-colors">Tarifs</a>
         <a href="contact.html" class="hover:text-stone-950 transition-colors">Contact</a>
       </nav>
-      <div class="flex items-center gap-3">
-        <a href="https://wa.me/22676997687" target="_blank" class="bg-[#0D1118] hover:bg-stone-800 text-white text-[13px] font-semibold px-5 py-2 rounded-full shadow-sm active:scale-95 transition-all" rel="noopener noreferrer">
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <a href="https://wa.me/22676997687" target="_blank" class="bg-[#0D1118] hover:bg-stone-800 text-white text-[12.5px] sm:text-[13px] font-semibold px-3.5 sm:px-5 py-2 rounded-full shadow-sm active:scale-95 transition-all whitespace-nowrap" rel="noopener noreferrer">
           Réserver
         </a>
+        <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobileMenu" class="md:hidden w-10 h-10 flex items-center justify-center text-stone-700 hover:text-ink rounded-full hover:bg-stone-100 active:scale-95 transition-all">
+          <i id="mobileMenuIcon" data-lucide="menu" class="w-5 h-5"></i>
+        </button>
       </div>
+    </div>
+
+    <div id="mobileMenu" class="md:hidden max-w-md mx-auto mt-2.5 bg-white/95 backdrop-blur-xl rounded-[24px] border border-stone-200/90 shadow-[0_24px_60px_rgba(13,17,24,0.18)] p-4">
+      <nav aria-label="Navigation mobile" class="grid grid-cols-2 gap-1.5 text-[14px] font-medium text-stone-700">
+        <a href="index.html" class="flex items-center gap-2 py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60"><i data-lucide="home" class="w-4 h-4 text-gold-deep"></i><span>Accueil</span></a>
+        <a href="index.html#residences" class="flex items-center gap-2 py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60"><i data-lucide="building" class="w-4 h-4 text-gold-deep"></i><span>Résidences</span></a>
+        <a href="index.html#tarifs" class="flex items-center gap-2 py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60"><i data-lucide="tag" class="w-4 h-4 text-gold-deep"></i><span>Tarifs</span></a>
+        <a href="contact.html" class="flex items-center gap-2 py-3 px-3.5 rounded-2xl bg-paper/55 hover:bg-gold-light/60"><i data-lucide="phone-call" class="w-4 h-4 text-gold-deep"></i><span>Contact</span></a>
+      </nav>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="pt-32 sm:pt-40 pb-20 px-4 sm:px-6 flex-1">
+  <main class="pt-24 sm:pt-36 pb-16 sm:pb-20 px-3.5 sm:px-6 flex-1">
     <div class="max-w-[860px] mx-auto">
       
       <!-- Page Header -->
-      <div class="mb-12 text-center sm:text-left">
-        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-deep hover:underline mb-4">
+      <div class="mb-8 sm:mb-12 text-center sm:text-left">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-deep hover:underline mb-3 sm:mb-4 py-1">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span>Retour à l'accueil</span>
         </a>
-        <h1 class="font-urbanist text-3xl sm:text-4xl font-extrabold text-ink tracking-tight">
+        <h1 class="font-urbanist text-[clamp(26px,7vw,40px)] font-extrabold text-ink tracking-tight leading-tight">
           Conditions Générales de Séjour
         </h1>
-        <p class="mt-2 text-sm text-ink-muted">
+        <p class="mt-2 text-[13.5px] sm:text-sm text-ink-muted">
           Règles de réservation, modalités d'accueil, garanties d'autonomie et règlement intérieur de nos résidences meublées.
         </p>
       </div>
 
       <!-- Legal Content Card -->
-      <div class="bg-white rounded-[32px] p-6 sm:p-10 border border-line shadow-luxury space-y-10 text-[14.5px] leading-relaxed text-ink-muted">
+      <div class="bg-white rounded-[24px] sm:rounded-[32px] p-5 sm:p-10 border border-line shadow-luxury space-y-8 sm:space-y-10 text-[14px] sm:text-[14.5px] leading-relaxed text-ink-muted">
         
         <section class="space-y-3">
           <h2 class="font-urbanist text-xl font-bold text-ink flex items-center gap-2">
@@ -182,13 +201,13 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-ink text-white border-t border-stone-800 pt-12 pb-10 px-4 sm:px-6">
-    <div class="max-w-[1040px] mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-white/60 gap-4">
+  <footer class="bg-ink text-white border-t border-stone-800 pt-10 pb-10 px-4 sm:px-6">
+    <div class="max-w-[1040px] mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-white/60 gap-4 text-center sm:text-left">
       <div class="flex items-center gap-2">
         <img src="assets/logo.png" alt="Saphil House" class="w-6 h-6 object-contain" />
         <span class="font-urbanist font-bold text-white text-sm">Saphil House Ouagadougou</span>
       </div>
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center justify-center gap-4">
         <a href="index.html" class="hover:text-gold-soft transition-colors">Accueil</a>
         <a href="mentions-legales.html" class="hover:text-gold-soft transition-colors">Mentions Légales</a>
         <a href="politique-confidentialite.html" class="hover:text-gold-soft transition-colors">Confidentialité</a>
@@ -199,6 +218,21 @@
     </div>
   </footer>
 
-  <script>lucide.createIcons();</script>
+  <script>
+    lucide.createIcons();
+    let isMobileMenuOpen = false;
+    function setMobileMenu(open) {
+      isMobileMenuOpen = open;
+      document.getElementById('mobileMenu')?.classList.toggle('is-open', open);
+      document.getElementById('mobileMenuBackdrop')?.classList.toggle('is-open', open);
+      document.getElementById('mobileMenuBtn')?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const icon = document.getElementById('mobileMenuIcon');
+      if (icon) { icon.setAttribute('data-lucide', open ? 'x' : 'menu'); lucide.createIcons(); }
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+    function toggleMobileMenu() { setMobileMenu(!isMobileMenuOpen); }
+    function closeMobileMenu() { if (isMobileMenuOpen) setMobileMenu(false); }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
+  </script>
 </body>
 </html>
